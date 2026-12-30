@@ -1,17 +1,17 @@
 // Cloudflare Pages Function: POST /api/chat
 // Bot CSKH tự động cho SmartTool (Nguyễn Huy)
 // - Nếu có biến môi trường GEMINI_API_KEY trên Cloudflare: trả lời bằng AI tự nhiên
-// - Ưu tiên model nhanh & ổn định trên free tier: gemini-2.5-flash-lite -> gemini-2.5-flash -> gemini-2.0-flash-lite -> gemini-2.0-flash
-// - Nếu API tạm lỗi/quá tải (503/429): trả mode "rule_fallback" ngay để client dùng kịch bản CSKH 0đ
+// - Nếu API tạm lỗi/quá tải: trả mode "rule_fallback" ngay để client dùng kịch bản CSKH 0đ
 // - Nếu có binding D1 (env.DB): tự lưu log câu hỏi để Nguyễn Huy xem trong /admin
 
 import { json } from './_lib/auth.js'
 
 const GEMINI_MODELS = [
-  { id: 'gemini-2.5-flash-lite', noThinking: true },
-  { id: 'gemini-2.5-flash', noThinking: true },
-  { id: 'gemini-flash-latest', noThinking: false },
-  { id: 'gemini-2.0-flash-lite', noThinking: false },
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
+  'gemini-2.5-flash-lite',
+  'gemini-flash-latest',
+  'gemini-2.5-flash',
 ]
 
 const SYSTEM_PROMPT = `Bạn là trợ lý CSKH tự động của SmartTool — dịch vụ nhận code tool, bot và web quản lý trực tiếp bởi Nguyễn Huy (không qua trung gian).
@@ -46,20 +46,12 @@ export async function onRequestPost({ request, env }) {
   let reply = ''
   let mode = 'rule'
   let usedModel = ''
-  let lastAiStatus = 0
+  const errors = []
 
   if (env?.GEMINI_API_KEY) {
     for (const model of GEMINI_MODELS) {
       try {
-        const generationConfig = {
-          temperature: 0.4,
-          maxOutputTokens: 280,
-        }
-        if (model.noThinking) {
-          generationConfig.thinkingConfig = { thinkingBudget: 0 }
-        }
-
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model.id}:generateContent`
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
         const aiRes = await fetch(apiUrl, {
           method: 'POST',
           headers: {
@@ -70,11 +62,12 @@ export async function onRequestPost({ request, env }) {
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
             contents: [{ role: 'user', parts: [{ text: message }] }],
-            generationConfig,
+            generationConfig: {
+              temperature: 0.4,
+              maxOutputTokens: 320,
+            },
           }),
         })
-
-        lastAiStatus = aiRes.status
 
         if (aiRes.ok) {
           const data = await aiRes.json()
@@ -82,14 +75,15 @@ export async function onRequestPost({ request, env }) {
           if (aiText) {
             reply = aiText
             mode = 'ai'
-            usedModel = model.id
+            usedModel = model
             break
           }
-        } else if (aiRes.status === 401 || aiRes.status === 403) {
-          break
+        } else {
+          errors.push(`${model}:${aiRes.status}`)
+          if (aiRes.status === 401 || aiRes.status === 403) break
         }
       } catch (err) {
-        console.error(`Gemini chat error (${model.id}):`, err)
+        errors.push(`${model}:${err?.name || 'err'}`)
       }
     }
   }
@@ -114,28 +108,7 @@ export async function onRequestPost({ request, env }) {
   return json({
     ok: true,
     mode: 'rule_fallback',
-    aiStatus: lastAiStatus || null,
+    errors,
     reply: null,
   })
-}
-
-// Temporary safe diagnostic helper: shows status per model (never exposes API key)
-export async function onRequestGet({ env }) {
-  if (!env?.GEMINI_API_KEY) return json({ ok: false, hasGemini: false })
-  try {
-    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
-      headers: { 'x-goog-api-key': env.GEMINI_API_KEY },
-      signal: AbortSignal.timeout(6000),
-    })
-    if (!res.ok) return json({ ok: false, listStatus: res.status })
-    const data = await res.json()
-    const flashModels = (data.models || [])
-      .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
-      .map((m) => m.name.replace('models/', ''))
-      .filter((name) => /flash/i.test(name))
-      .slice(0, 12)
-    return json({ ok: true, flashModels })
-  } catch (err) {
-    return json({ ok: false, error: String(err?.message || 'fetch failed') })
-  }
 }
