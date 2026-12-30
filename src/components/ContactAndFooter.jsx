@@ -14,6 +14,7 @@ import {
   UserCheck,
 } from 'lucide-react'
 import { CONTACT_INFO, PAYMENT_INFO, SERVICES } from '../data/smarttoolData'
+import { trackEvent } from '../utils/analytics'
 
 const GitHubMark = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
@@ -26,6 +27,7 @@ export default function ContactAndFooter({
   onCopyAndOpenZalo,
   onCopyPhone,
   onOpenPayment,
+  onOpenAdmin,
 }) {
   const [form, setForm] = useState({
     fullName: '',
@@ -87,6 +89,7 @@ export default function ContactAndFooter({
 
     setError('')
     setSubmitting(true)
+    trackEvent('form_submit', form.service)
 
     const payload = {
       ...form,
@@ -456,7 +459,16 @@ export default function ContactAndFooter({
           <span>
             © {new Date().getFullYear()} {CONTACT_INFO.brandName} · {CONTACT_INFO.owner}
           </span>
-          <span>Nhận làm trực tiếp · Không qua trung gian</span>
+          <div className="flex items-center gap-3">
+            <span>Nhận làm trực tiếp · Không qua trung gian</span>
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="text-slate-600 hover:text-teal-400 transition-colors cursor-pointer"
+            >
+              Admin
+            </button>
+          </div>
         </div>
       </div>
     </footer>

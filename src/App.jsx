@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Services from './components/Services'
@@ -9,12 +9,19 @@ import DeveloperProfile from './components/DeveloperProfile'
 import ProcessSection from './components/ProcessSection'
 import ComparisonAndFaq from './components/ComparisonAndFaq'
 import ContactAndFooter from './components/ContactAndFooter'
-import FloatingActions from './components/FloatingActions'
+import ChatWidget from './components/ChatWidget'
 import PaymentModal from './components/PaymentModal'
+import AdminDashboard from './components/AdminDashboard'
 import ZaloToast from './components/ZaloToast'
 import { CONTACT_INFO, SERVICES } from './data/smarttoolData'
+import { trackEvent } from './utils/analytics'
+
+const isAdminRoute = () =>
+  typeof window !== 'undefined' &&
+  (window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/'))
 
 export default function App() {
+  const [routeIsAdmin, setRouteIsAdmin] = useState(isAdminRoute)
   const [selectedServiceId, setSelectedServiceId] = useState(SERVICES[0].id)
   const [selectedAddonIds, setSelectedAddonIds] = useState([])
   const [detailProject, setDetailProject] = useState(null)
@@ -22,6 +29,28 @@ export default function App() {
   const [prefillData, setPrefillData] = useState(null)
   const [paymentOpen, setPaymentOpen] = useState(false)
   const [zaloToast, setZaloToast] = useState(null)
+
+  useEffect(() => {
+    const onPopState = () => setRouteIsAdmin(isAdminRoute())
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  useEffect(() => {
+    if (!routeIsAdmin) {
+      trackEvent('page_view', window.location.pathname || '/')
+    }
+  }, [routeIsAdmin])
+
+  const navigateTo = (path) => {
+    window.history.pushState({}, '', path)
+    setRouteIsAdmin(path === '/admin' || path.startsWith('/admin/'))
+    window.scrollTo({ top: 0 })
+  }
+
+  if (routeIsAdmin) {
+    return <AdminDashboard onBackHome={() => navigateTo('/')} />
+  }
 
   const handleSelectServiceForEstimate = (serviceId) => {
     setSelectedServiceId(serviceId)
@@ -48,7 +77,8 @@ export default function App() {
     }
   }
 
-  const handleCopyAndOpenZalo = async (message, title) => {
+  const handleCopyAndOpenZalo = async (message, title, eventName = 'click_zalo') => {
+    trackEvent(eventName, title || 'zalo')
     try {
       await navigator.clipboard.writeText(message)
     } catch {
@@ -56,6 +86,16 @@ export default function App() {
     }
     setZaloToast({ message, title })
     window.open(CONTACT_INFO.zaloUrl, '_blank', 'noopener,noreferrer')
+  }
+
+  const handleOpenPayment = () => {
+    trackEvent('open_qr', 'mb_bank')
+    setPaymentOpen(true)
+  }
+
+  const handleOpenDemo = (project) => {
+    trackEvent('open_demo', project?.code || project?.id || 'demo')
+    setDemoProject(project)
   }
 
   const handlePrefillContact = (data) => {
@@ -66,7 +106,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
-      <Navbar onZaloClick={handleCopyAndOpenZalo} />
+      <Navbar onZaloClick={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')} />
 
       <main className="flex-1">
         <Hero />
@@ -79,21 +119,21 @@ export default function App() {
           selectedAddonIds={selectedAddonIds}
           onToggleAddon={handleToggleAddon}
           onReset={handleResetEstimator}
-          onCopyAndOpenZalo={handleCopyAndOpenZalo}
+          onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'estimate_copy')}
           onPrefillContact={handlePrefillContact}
-          onOpenPayment={() => setPaymentOpen(true)}
+          onOpenPayment={handleOpenPayment}
         />
 
         <Projects
           onViewDetails={(project) => setDetailProject(project)}
-          onOpenDemo={(project) => setDemoProject(project)}
+          onOpenDemo={handleOpenDemo}
         />
 
         {/* Dấu ấn cá nhân: Người làm trực tiếp Nguyễn Huy */}
         <DeveloperProfile
           onCopyPhone={handleCopyPhone}
-          onCopyAndOpenZalo={handleCopyAndOpenZalo}
-          onOpenPayment={() => setPaymentOpen(true)}
+          onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
+          onOpenPayment={handleOpenPayment}
         />
 
         {/* Quy trình 3 bước minh bạch */}
@@ -106,34 +146,38 @@ export default function App() {
       {/* Compact Footer slate-950 (2 columns: Thông tin Nguyễn Huy/SmartTool + Form gửi yêu cầu về Telegram) */}
       <ContactAndFooter
         prefillData={prefillData}
-        onCopyAndOpenZalo={handleCopyAndOpenZalo}
+        onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
         onCopyPhone={handleCopyPhone}
-        onOpenPayment={() => setPaymentOpen(true)}
-      />
-
-      {/* Payment QR Modal (MB Bank VietQR) */}
-      <PaymentModal
-        isOpen={paymentOpen}
-        onClose={() => setPaymentOpen(false)}
-        onCopyAndOpenZalo={handleCopyAndOpenZalo}
+        onOpenPayment={handleOpenPayment}
+        onOpenAdmin={() => navigateTo('/admin')}
       />
 
       {/* Modals */}
       <ProjectDetailModal
         project={detailProject}
         onClose={() => setDetailProject(null)}
-        onOpenDemo={(project) => setDemoProject(project)}
-        onSendZalo={handleCopyAndOpenZalo}
+        onOpenDemo={handleOpenDemo}
+        onSendZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
       />
 
       <ProjectDemoModal
         project={demoProject}
         onClose={() => setDemoProject(null)}
-        onSendZalo={handleCopyAndOpenZalo}
+        onSendZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
       />
 
-      {/* Floating Quick Zalo & Scroll to top */}
-      <FloatingActions onCopyAndOpenZalo={handleCopyAndOpenZalo} />
+      {/* Payment QR Modal (MB Bank VietQR) */}
+      <PaymentModal
+        isOpen={paymentOpen}
+        onClose={() => setPaymentOpen(false)}
+        onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
+      />
+
+      {/* Automated 24/7 CSKH Bot Chat Widget (replaces plain floating bubble cleanly) */}
+      <ChatWidget
+        onOpenPayment={handleOpenPayment}
+        onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
+      />
 
       {/* Toast confirmation after copying & opening Zalo */}
       <ZaloToast notification={zaloToast} onClose={() => setZaloToast(null)} />
