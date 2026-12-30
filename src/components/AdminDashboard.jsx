@@ -430,7 +430,39 @@ export default function AdminDashboard({ onBackHome }) {
     return dashboard.orders.filter((o) => o.status === statusFilter)
   }, [dashboard.orders, statusFilter])
 
-  const maxDailyViews = Math.max(1, ...dashboard.dailyViews.map((d) => Number(d.views) || 0))
+  const dailySeries = useMemo(() => {
+    const map = new Map()
+    for (const row of dashboard.dailyViews || []) {
+      map.set(row.day, Number(row.views) || 0)
+    }
+    const result = []
+    const now = new Date()
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(now)
+      d.setDate(now.getDate() - i)
+      const iso = d.toISOString().slice(0, 10)
+      const dd = String(d.getDate()).padStart(2, '0')
+      const mm = String(d.getMonth() + 1).padStart(2, '0')
+      result.push({
+        day: iso,
+        label: `${dd}/${mm}`,
+        views: map.get(iso) || 0,
+        isToday: i === 0,
+      })
+    }
+    return result
+  }, [dashboard.dailyViews])
+
+  const chartStats = useMemo(() => {
+    const total14 = dailySeries.reduce((s, d) => s + d.views, 0)
+    const todayViews = dailySeries[dailySeries.length - 1]?.views || 0
+    const peak = Math.max(0, ...dailySeries.map((d) => d.views))
+    const activeDays = dailySeries.filter((d) => d.views > 0).length
+    const avg = activeDays > 0 ? Math.round((total14 / activeDays) * 10) / 10 : 0
+    const maxScale = Math.max(4, Math.ceil(peak / 4) * 4)
+    return { total14, todayViews, peak, avg, maxScale }
+  }, [dailySeries])
+
   const ec = dashboard.eventCounts
   const totalActions =
     (ec.click_zalo || 0) +
@@ -708,37 +740,93 @@ export default function AdminDashboard({ onBackHome }) {
         {/* Tab: Overview */}
         {tab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6">
-              <h2 className="text-sm font-bold text-slate-900 mb-4">
-                Lượt truy cập 14 ngày gần nhất
-              </h2>
-              {dashboard.dailyViews.length === 0 ? (
-                <div className="h-44 rounded-xl bg-slate-50 border border-dashed border-slate-200 flex items-center justify-center text-xs text-slate-500">
-                  Chưa có dữ liệu truy cập theo ngày. Hãy mở trang chủ để tạo lượt truy cập đầu tiên.
+            <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 flex flex-col justify-between select-none">
+              {/* Header + mini summary chips */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900">
+                    Lượt truy cập 14 ngày gần nhất
+                  </h2>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Cập nhật theo ngày (UTC) từ Cloudflare D1
+                  </p>
                 </div>
-              ) : (
-                <div className="h-48 flex items-end gap-2 pt-4">
-                  {dashboard.dailyViews.map((d) => {
-                    const pct = Math.max(8, Math.round((Number(d.views) / maxDailyViews) * 100))
-                    return (
-                      <div key={d.day} className="flex-1 flex flex-col items-center gap-1.5 min-w-0">
-                        <span className="font-mono text-[10px] font-bold text-slate-600">
-                          {d.views}
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600">
+                    Tổng: <strong className="text-slate-900">{chartStats.total14}</strong>
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-teal-800">
+                    Hôm nay: <strong>{chartStats.todayViews}</strong>
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600">
+                    TB/ngày hoạt động: <strong className="text-slate-900">{chartStats.avg}</strong>
+                  </span>
+                </div>
+              </div>
+
+              {/* 14-day Bar Chart with Y-axis Gridlines */}
+              <div className="overflow-x-auto pb-1">
+                <div className="min-w-[440px] relative">
+                  {/* Horizontal Gridlines (aligned precisely to the 132px bar track) */}
+                  <div className="absolute inset-x-0 top-[34px] h-[132px] flex flex-col justify-between pointer-events-none">
+                    {[chartStats.maxScale, Math.round(chartStats.maxScale / 2), 0].map((tick) => (
+                      <div key={tick} className="flex items-center gap-2 -translate-y-1/2 first:translate-y-0 last:translate-y-0">
+                        <span className="w-6 text-right font-mono text-[9.5px] leading-none text-slate-400 shrink-0">
+                          {tick}
                         </span>
-                        <div className="w-full max-w-[36px] h-32 bg-slate-100 rounded-lg flex items-end overflow-hidden">
-                          <div
-                            style={{ height: `${pct}%` }}
-                            className="w-full accent-gradient rounded-t-md"
-                          />
-                        </div>
-                        <span className="font-mono text-[9.5px] text-slate-400 truncate">
-                          {d.day.slice(5)}
-                        </span>
+                        <div className="flex-1 border-t border-dashed border-slate-200/90" />
                       </div>
-                    )
-                  })}
+                    ))}
+                  </div>
+
+                  {/* Bars */}
+                  <div className="relative z-10 pl-8 flex items-end gap-1.5 sm:gap-2 pt-[20px]">
+                    {dailySeries.map((d) => {
+                      const heightPct =
+                        d.views > 0 ? Math.max(8, Math.round((d.views / chartStats.maxScale) * 100)) : 0
+                      return (
+                        <div
+                          key={d.day}
+                          className="group flex-1 flex flex-col items-center justify-end min-w-0 relative"
+                          title={`${d.label}: ${d.views} lượt truy cập`}
+                        >
+                          {/* Value label above active bars (14px height slot) */}
+                          <span
+                            className={`h-[14px] flex items-center font-mono text-[10px] leading-none transition-opacity ${
+                              d.views > 0
+                                ? 'font-bold text-teal-700 opacity-100'
+                                : 'text-slate-300 opacity-0 group-hover:opacity-100'
+                            }`}
+                          >
+                            {d.views}
+                          </span>
+
+                          {/* Track + Bar */}
+                          <div className="w-full max-w-[26px] h-[132px] bg-slate-100/75 rounded-t-lg flex items-end overflow-hidden">
+                            {d.views > 0 && (
+                              <div
+                                style={{ height: `${heightPct}%` }}
+                                className="w-full accent-gradient rounded-t-md transition-all duration-300 group-hover:opacity-90"
+                              />
+                            )}
+                          </div>
+
+                          {/* Date label */}
+                          <span
+                            className={`font-mono text-[9.5px] mt-2 leading-none whitespace-nowrap ${
+                              d.isToday
+                                ? 'font-bold text-teal-700'
+                                : 'text-slate-400 group-hover:text-slate-700'
+                            }`}
+                          >
+                            {d.label}
+                          </span>
+                        </div>
+                      )
+                    })}
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
 
             <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6">
