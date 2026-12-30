@@ -1,8 +1,7 @@
-/*
-  Cache strategy chuẩn Vite/React SPA:
-  - HTML luôn kiểm tra bản mới (tránh Safari iPhone kẹt cache cũ)
-  - Assets có hash (/assets/*) cache dài hạn để tải siêu nhanh
-*/
+# Cache strategy chuẩn Vite/React SPA:
+# - HTML luôn kiểm tra bản mới (tránh Safari iPhone kẹt cache cũ)
+# - Assets có hash (/assets/*) cache dài hạn để tải siêu nhanh
+
 /
   Cache-Control: no-cache, no-store, must-revalidate
 
@@ -12,9 +11,6 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-/*
-  Bảo mật & SEO headers cho Cloudflare Pages
-*/
 /admin
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
