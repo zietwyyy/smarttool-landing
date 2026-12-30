@@ -9,9 +9,9 @@ import { json } from './_lib/auth.js'
 
 const GEMINI_MODELS = [
   { id: 'gemini-2.5-flash-lite', noThinking: true },
-  { id: 'gemini-2.0-flash-lite', noThinking: false },
   { id: 'gemini-2.5-flash', noThinking: true },
-  { id: 'gemini-2.0-flash', noThinking: false },
+  { id: 'gemini-flash-latest', noThinking: false },
+  { id: 'gemini-2.0-flash-lite', noThinking: false },
 ]
 
 const SYSTEM_PROMPT = `Bạn là trợ lý CSKH tự động của SmartTool — dịch vụ nhận code tool, bot và web quản lý trực tiếp bởi Nguyễn Huy (không qua trung gian).
@@ -117,4 +117,25 @@ export async function onRequestPost({ request, env }) {
     aiStatus: lastAiStatus || null,
     reply: null,
   })
+}
+
+// Temporary safe diagnostic helper: shows status per model (never exposes API key)
+export async function onRequestGet({ env }) {
+  if (!env?.GEMINI_API_KEY) return json({ ok: false, hasGemini: false })
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+      headers: { 'x-goog-api-key': env.GEMINI_API_KEY },
+      signal: AbortSignal.timeout(6000),
+    })
+    if (!res.ok) return json({ ok: false, listStatus: res.status })
+    const data = await res.json()
+    const flashModels = (data.models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map((m) => m.name.replace('models/', ''))
+      .filter((name) => /flash/i.test(name))
+      .slice(0, 12)
+    return json({ ok: true, flashModels })
+  } catch (err) {
+    return json({ ok: false, error: String(err?.message || 'fetch failed') })
+  }
 }
