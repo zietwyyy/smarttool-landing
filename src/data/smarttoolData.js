@@ -17,6 +17,17 @@ export const CONTACT_INFO = {
   workingHours: '08:00 – 22:00 (Thứ 2 – Chủ Nhật)',
 }
 
+export const PAYMENT_INFO = {
+  bankName: 'MB Bank',
+  bankShort: 'MB',
+  bankBin: '970422',
+  accountNumber: '79888886868686',
+  accountDisplay: '7988 8886 8686 86',
+  accountName: 'NGUYEN VIET HUY',
+  staticQrImage: '/mb-qr.png',
+  defaultNote: 'SMARTTOOL',
+}
+
 export const DEVELOPER_STACK = [
   'Python',
   'Pandas / OpenPyXL',

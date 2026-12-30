@@ -11,6 +11,7 @@ import {
   Globe,
   LayoutDashboard,
   MessageCircle,
+  QrCode,
   RotateCcw,
   ShieldCheck,
   Smartphone,
@@ -45,6 +46,7 @@ export default function PriceEstimator({
   onReset,
   onCopyAndOpenZalo,
   onPrefillContact,
+  onOpenPayment,
 }) {
   const selectedService = useMemo(
     () => SERVICES.find((s) => s.id === selectedServiceId) || SERVICES[0],
@@ -319,6 +321,15 @@ export default function PriceEstimator({
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-medium text-xs transition-colors cursor-pointer"
                 >
                   Điền sẵn vào form gửi nhanh ở cuối trang
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onOpenPayment}
+                  className="w-full inline-flex items-center justify-center gap-1.5 pt-1 text-xs font-medium text-teal-400 hover:text-teal-300 transition-colors cursor-pointer"
+                >
+                  <QrCode className="w-3.5 h-3.5" />
+                  Xem mã QR đặt cọc (MB Bank)
                 </button>
               </div>
             </div>

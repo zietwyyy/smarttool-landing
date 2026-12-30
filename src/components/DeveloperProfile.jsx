@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Globe,
   MessageCircle,
+  QrCode,
   ShieldCheck,
   Terminal,
 } from 'lucide-react'
@@ -17,7 +18,11 @@ const GitHubMark = ({ className = 'w-4 h-4' }) => (
   </svg>
 )
 
-export default function DeveloperProfile({ onCopyPhone, onCopyAndOpenZalo }) {
+export default function DeveloperProfile({
+  onCopyPhone,
+  onCopyAndOpenZalo,
+  onOpenPayment,
+}) {
   const [imgError, setImgError] = useState(false)
   const [copiedPhone, setCopiedPhone] = useState(false)
 
@@ -107,6 +112,15 @@ export default function DeveloperProfile({ onCopyPhone, onCopyAndOpenZalo }) {
                     {CONTACT_INFO.zaloPhone}
                   </>
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenPayment}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-teal-500/40 text-teal-300 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <QrCode className="w-3.5 h-3.5" />
+                Mã QR thanh toán
               </button>
             </div>
           </div>

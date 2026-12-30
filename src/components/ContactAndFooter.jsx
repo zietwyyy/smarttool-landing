@@ -8,11 +8,12 @@ import {
   Globe,
   Loader2,
   MessageCircle,
+  QrCode,
   Send,
   Terminal,
   UserCheck,
 } from 'lucide-react'
-import { CONTACT_INFO, SERVICES } from '../data/smarttoolData'
+import { CONTACT_INFO, PAYMENT_INFO, SERVICES } from '../data/smarttoolData'
 
 const GitHubMark = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
@@ -20,7 +21,12 @@ const GitHubMark = ({ className = 'w-4 h-4' }) => (
   </svg>
 )
 
-export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo, onCopyPhone }) {
+export default function ContactAndFooter({
+  prefillData,
+  onCopyAndOpenZalo,
+  onCopyPhone,
+  onOpenPayment,
+}) {
   const [form, setForm] = useState({
     fullName: '',
     phone: '',
@@ -222,6 +228,29 @@ export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo, onCop
                 </span>
                 <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
               </a>
+
+              <button
+                type="button"
+                onClick={onOpenPayment}
+                className="w-full flex items-center justify-between gap-3 rounded-xl p-2 bg-slate-950/70 border border-slate-800 hover:border-teal-500/60 transition-colors cursor-pointer text-left group"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 rounded-lg bg-teal-500/15 text-teal-400 border border-teal-500/30 flex items-center justify-center shrink-0">
+                    <QrCode className="w-4 h-4" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-mono text-slate-400">
+                      THANH TOÁN / ĐẶT CỌC
+                    </span>
+                    <span className="text-xs sm:text-sm font-mono font-bold text-white group-hover:text-teal-300 truncate block">
+                      {PAYMENT_INFO.bankName} · {PAYMENT_INFO.accountNumber}
+                    </span>
+                  </span>
+                </span>
+                <span className="px-2 py-1 rounded-md bg-slate-800 text-[10.5px] font-semibold text-teal-300 shrink-0">
+                  Mở QR
+                </span>
+              </button>
 
               <div className="flex items-center gap-3 pt-2 border-t border-slate-800 px-2">
                 <Clock className="w-4 h-4 text-slate-500 shrink-0" />

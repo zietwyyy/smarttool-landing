@@ -10,6 +10,7 @@ import ProcessSection from './components/ProcessSection'
 import ComparisonAndFaq from './components/ComparisonAndFaq'
 import ContactAndFooter from './components/ContactAndFooter'
 import FloatingActions from './components/FloatingActions'
+import PaymentModal from './components/PaymentModal'
 import ZaloToast from './components/ZaloToast'
 import { CONTACT_INFO, SERVICES } from './data/smarttoolData'
 
@@ -19,6 +20,7 @@ export default function App() {
   const [detailProject, setDetailProject] = useState(null)
   const [demoProject, setDemoProject] = useState(null)
   const [prefillData, setPrefillData] = useState(null)
+  const [paymentOpen, setPaymentOpen] = useState(false)
   const [zaloToast, setZaloToast] = useState(null)
 
   const handleSelectServiceForEstimate = (serviceId) => {
@@ -79,6 +81,7 @@ export default function App() {
           onReset={handleResetEstimator}
           onCopyAndOpenZalo={handleCopyAndOpenZalo}
           onPrefillContact={handlePrefillContact}
+          onOpenPayment={() => setPaymentOpen(true)}
         />
 
         <Projects
@@ -90,6 +93,7 @@ export default function App() {
         <DeveloperProfile
           onCopyPhone={handleCopyPhone}
           onCopyAndOpenZalo={handleCopyAndOpenZalo}
+          onOpenPayment={() => setPaymentOpen(true)}
         />
 
         {/* Quy trình 3 bước minh bạch */}
@@ -104,6 +108,14 @@ export default function App() {
         prefillData={prefillData}
         onCopyAndOpenZalo={handleCopyAndOpenZalo}
         onCopyPhone={handleCopyPhone}
+        onOpenPayment={() => setPaymentOpen(true)}
+      />
+
+      {/* Payment QR Modal (MB Bank VietQR) */}
+      <PaymentModal
+        isOpen={paymentOpen}
+        onClose={() => setPaymentOpen(false)}
+        onCopyAndOpenZalo={handleCopyAndOpenZalo}
       />
 
       {/* Modals */}
