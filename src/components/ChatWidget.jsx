@@ -23,8 +23,69 @@ const QUICK_REPLIES = [
   { label: 'Để lại SĐT tư vấn', query: '__LEAD_FORM__' },
 ]
 
-function buildRuleReply(rawText) {
-  const text = rawText.toLowerCase()
+const LOCAL_ORDERS_KEY = 'smarttool_admin_orders_local_v1'
+
+function saveLeadToLocalAdmin({ name, phone, service, note, source }) {
+  try {
+    const raw = localStorage.getItem(LOCAL_ORDERS_KEY)
+    const list = raw ? JSON.parse(raw) : []
+    const entry = {
+      id: Date.now(),
+      order_code: `ST-${Date.now().toString().slice(-5)}`,
+      customer_name: name,
+      phone,
+      service,
+      source,
+      status: 'new',
+      total_amount: 0,
+      paid_amount: 0,
+      due_date: '',
+      note,
+      created_at: new Date().toISOString(),
+    }
+    localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify([entry, ...(Array.isArray(list) ? list : [])]))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+const FALLBACK_REPLIES = [
+  `Mình chưa hiểu rõ lắm ý bạn. Bạn thử nói cụ thể hơn cần làm Tool Excel, Bot Telegram, Landing Page hay Web quản lý — hoặc để lại SĐT để ${CONTACT_INFO.owner} gọi tư vấn trực tiếp nhé!`,
+  `Câu này cần ${CONTACT_INFO.owner} xem trực tiếp mới báo chính xác được. Bạn bấm "Để lại SĐT tư vấn" hoặc nhắn thẳng Zalo ${CONTACT_INFO.zaloPhone} là nhanh nhất nhé!`,
+]
+
+function buildRuleReply(rawText, fallbackTurn = 0) {
+  const text = rawText.toLowerCase().trim()
+
+  // Greetings
+  if (/^(alo|alô|chào|xin chào|hi|hello|hey|ad ơi|shop ơi|huy ơi|bạn ơi|có ai|cho hỏi|em ơi|anh ơi)\b/.test(text) && text.length <= 28) {
+    return {
+      text: `Chào bạn! Mình nghe đây 😊\nBạn đang cần làm mảng nào để mình tư vấn nhanh nhé?\n• Tool Python / Excel (từ 300k)\n• Bot Telegram & API (từ 500k)\n• Landing Page 0đ hosting (từ 700k)\n• Web quản lý kho / bán hàng mini (từ 2.5tr)`,
+      actions: [
+        { type: 'estimator', label: 'Tự tính báo giá' },
+        { type: 'lead', label: 'Để lại SĐT tư vấn' },
+      ],
+    }
+  }
+
+  // General "hỏi" / "tư vấn"
+  if (/^(hỏi|tư vấn|cần tư vấn|giúp|nhờ|hỗ trợ|muốn làm)\b/.test(text) || /^.*(muốn hỏi|cần hỏi|hỏi tí|hỏi chút).*$/.test(text)) {
+    return {
+      text: 'Bạn cứ hỏi thoải mái nhé! Ví dụ bạn có thể gõ:\n• "Gộp file Excel giá sao?"\n• "Làm Landing Page mất mấy ngày?"\n• "Cách thanh toán QR"\nHoặc mô tả ngắn công việc bạn muốn tự động hóa.',
+      actions: [
+        { type: 'estimator', label: 'Xem bảng ước tính' },
+        { type: 'lead', label: 'Để lại SĐT' },
+      ],
+    }
+  }
+
+  // Thanks / OK
+  if (/^(ok|oki|okay|cảm ơn|cam on|thank|thanks|được rồi|tốt|tuyệt|rõ rồi|hiểu rồi)\b/.test(text) && text.length <= 32) {
+    return {
+      text: `Cảm ơn bạn đã ghé SmartTool! Khi nào cần bắt đầu làm hoặc gửi file mẫu xem trước, cứ nhắn Zalo ${CONTACT_INFO.zaloPhone} (${CONTACT_INFO.owner}) bất cứ lúc nào nhé 🙌`,
+      actions: [{ type: 'zalo', label: 'Mở Zalo Nguyễn Huy' }],
+    }
+  }
 
   if (/(giá|bao nhiêu|chi phí|tiền|báo giá|cost|price)/.test(text)) {
     return {
@@ -109,7 +170,7 @@ function buildRuleReply(rawText) {
   }
 
   return {
-    text: `Mình đã ghi nhận câu hỏi của bạn! Để ${CONTACT_INFO.owner} báo giá chính xác nhất theo đúng luồng công việc, bạn có thể để lại SĐT / Zalo ngay bên dưới hoặc nhắn trực tiếp Zalo ${CONTACT_INFO.zaloPhone} nhé.`,
+    text: FALLBACK_REPLIES[fallbackTurn % FALLBACK_REPLIES.length],
     actions: [
       { type: 'lead', label: 'Để lại SĐT tư vấn' },
       { type: 'zalo', label: 'Mở Zalo trực tiếp' },
@@ -135,6 +196,7 @@ export default function ChatWidget({ onOpenPayment, onCopyAndOpenZalo }) {
     },
   ])
   const scrollRef = useRef(null)
+  const fallbackCountRef = useRef(0)
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 480)
@@ -194,7 +256,10 @@ export default function ChatWidget({ onOpenPayment, onCopyAndOpenZalo }) {
     setSending(true)
     trackEvent('chat_message', trimmed.slice(0, 60))
 
-    const ruleResult = buildRuleReply(trimmed)
+    const ruleResult = buildRuleReply(trimmed, fallbackCountRef.current)
+    if (FALLBACK_REPLIES.includes(ruleResult.text)) {
+      fallbackCountRef.current += 1
+    }
 
     // Try Cloudflare Pages Function /api/chat (uses Gemini AI if GEMINI_API_KEY is configured)
     let botReplyText = ruleResult.text
@@ -252,8 +317,26 @@ export default function ChatWidget({ onOpenPayment, onCopyAndOpenZalo }) {
           sourceUrl: window.location.href,
         }),
       })
-      setLeadStatus(res.ok ? 'sent' : 'fallback')
+      if (res.ok) {
+        setLeadStatus('sent')
+      } else {
+        saveLeadToLocalAdmin({
+          name: leadForm.name.trim(),
+          phone: leadForm.phone.trim(),
+          service: 'Yêu cầu từ Bot Chat CSKH',
+          source: 'Bot Chat',
+          note: leadForm.note.trim() || 'Khách để lại SĐT từ Bot Chat trên website.',
+        })
+        setLeadStatus('fallback')
+      }
     } catch {
+      saveLeadToLocalAdmin({
+        name: leadForm.name.trim(),
+        phone: leadForm.phone.trim(),
+        service: 'Yêu cầu từ Bot Chat CSKH',
+        source: 'Bot Chat',
+        note: leadForm.note.trim() || 'Khách để lại SĐT từ Bot Chat trên website.',
+      })
       setLeadStatus('fallback')
     }
   }

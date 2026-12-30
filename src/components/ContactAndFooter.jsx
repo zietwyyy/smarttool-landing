@@ -97,6 +97,31 @@ export default function ContactAndFooter({
       sourceUrl: window.location.href,
     }
 
+    const saveLocalFallback = () => {
+      try {
+        const key = 'smarttool_admin_orders_local_v1'
+        const raw = localStorage.getItem(key)
+        const list = raw ? JSON.parse(raw) : []
+        const entry = {
+          id: Date.now(),
+          order_code: `ST-${Date.now().toString().slice(-5)}`,
+          customer_name: form.fullName.trim(),
+          phone: cleanPhone,
+          service: form.service,
+          source: 'Website',
+          status: 'new',
+          total_amount: 0,
+          paid_amount: 0,
+          due_date: '',
+          note: form.description.trim() || 'Khách gửi từ form Footer.',
+          created_at: new Date().toISOString(),
+        }
+        localStorage.setItem(key, JSON.stringify([entry, ...(Array.isArray(list) ? list : [])]))
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
@@ -105,12 +130,18 @@ export default function ContactAndFooter({
       })
 
       if (res.ok) {
-        setSubmitResult({ data: { ...form }, deliveredToTelegram: true })
+        const resData = await res.json().catch(() => ({}))
+        setSubmitResult({
+          data: { ...form },
+          deliveredToTelegram: Boolean(resData.sentToTelegram),
+          savedToDb: Boolean(resData.savedToDb),
+        })
       } else {
-        // Fallback gracefully if Telegram env vars aren't set yet (503) or local dev has no Pages Function
-        setSubmitResult({ data: { ...form }, deliveredToTelegram: false })
+        saveLocalFallback()
+        setSubmitResult({ data: { ...form }, deliveredToTelegram: false, savedToDb: false })
       }
     } catch {
+      saveLocalFallback()
       setSubmitResult({ data: { ...form }, deliveredToTelegram: false })
     } finally {
       setSubmitting(false)
@@ -283,21 +314,23 @@ export default function ContactAndFooter({
                   <h4 className="text-base font-bold text-white">
                     {submitResult.deliveredToTelegram
                       ? `Đã gửi thẳng tới Telegram của ${CONTACT_INFO.owner}!`
-                      : `Đã sẵn sàng gửi yêu cầu của ${submitResult.data.fullName}!`}
+                      : submitResult.savedToDb
+                        ? `Đã lưu yêu cầu vào hệ thống quản trị!`
+                        : `Đã ghi nhận yêu cầu của ${submitResult.data.fullName}!`}
                   </h4>
                   <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-                    {submitResult.deliveredToTelegram ? (
+                    {submitResult.deliveredToTelegram || submitResult.savedToDb ? (
                       <>
                         Cảm ơn <strong className="text-white">{submitResult.data.fullName}</strong>.
-                        Mình đã nhận được thông tin qua Telegram và sẽ phản hồi tới số{' '}
+                        Mình đã nhận được thông tin và sẽ phản hồi tới số{' '}
                         <span className="text-white font-mono">{submitResult.data.phone}</span> sớm
                         nhất.
                       </>
                     ) : (
                       <>
-                        Kênh gửi Telegram tự động đang chờ kích hoạt biến môi trường. Bấm nút{' '}
-                        <strong className="text-white">Copy yêu cầu &amp; Mở Zalo</strong> bên dưới
-                        để nhắn trực tiếp cho {CONTACT_INFO.owner} ngay nhé!
+                        Thông tin đã lưu cục bộ. Để chắc chắn {CONTACT_INFO.owner} nhận ngay lập
+                        tức, bấm nút <strong className="text-white">Copy yêu cầu &amp; Mở Zalo</strong>{' '}
+                        bên dưới nhé!
                       </>
                     )}
                   </p>

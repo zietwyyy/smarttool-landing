@@ -52,14 +52,47 @@ export async function onRequestPost(context) {
 
   const botToken = env?.TELEGRAM_BOT_TOKEN
   const chatId = env?.TELEGRAM_CHAT_ID
+  const sourceLabel = service.toLowerCase().includes('bot chat') ? 'Bot Chat' : 'Website'
 
-  // Graceful response when Cloudflare env vars haven't been configured yet
+  let savedToDb = false
+  if (env?.DB) {
+    try {
+      const orderCode = `ST-${Date.now().toString().slice(-5)}`
+      await env.DB.prepare(
+        `INSERT INTO orders
+         (order_code, customer_name, phone, service, source, status, total_amount, paid_amount, note)
+         VALUES (?, ?, ?, ?, ?, 'new', 0, 0, ?)`
+      )
+        .bind(
+          orderCode,
+          fullName,
+          cleanPhone,
+          service || 'Tư vấn theo yêu cầu',
+          sourceLabel,
+          description || 'Khách gửi từ website'
+        )
+        .run()
+      savedToDb = true
+    } catch (dbErr) {
+      console.error('D1 lead insert failed:', dbErr)
+    }
+  }
+
+  // Graceful response when Cloudflare Telegram env vars haven't been configured yet
   if (!botToken || !chatId) {
+    if (savedToDb) {
+      return jsonResponse({
+        ok: true,
+        savedToDb: true,
+        sentToTelegram: false,
+        message: 'Đã lưu yêu cầu vào trang quản trị /admin.',
+      }, 200)
+    }
     return jsonResponse(
       {
         ok: false,
         code: 'NOT_CONFIGURED',
-        error: 'Kênh Telegram tự động chưa được bật biến môi trường trên Cloudflare.',
+        error: 'Kênh Telegram tự động & D1 chưa được bật trên Cloudflare.',
       },
       503
     )
@@ -97,15 +130,39 @@ export async function onRequestPost(context) {
     if (!tgRes.ok) {
       const errText = await tgRes.text()
       console.error('Telegram API error:', tgRes.status, errText)
+      if (savedToDb) {
+        return jsonResponse({
+          ok: true,
+          savedToDb: true,
+          sentToTelegram: false,
+          message: 'Đã lưu vào /admin (Telegram tạm lỗi).',
+        }, 200)
+      }
       return jsonResponse(
         { ok: false, error: 'Không thể chuyển tiếp tới Telegram lúc này. Vui lòng nhắn Zalo.' },
         502
       )
     }
 
-    return jsonResponse({ ok: true, message: 'Đã gửi yêu cầu tới Telegram của Nguyễn Huy.' }, 200)
+    return jsonResponse(
+      {
+        ok: true,
+        savedToDb,
+        sentToTelegram: true,
+        message: 'Đã gửi yêu cầu tới Telegram của Nguyễn Huy.',
+      },
+      200
+    )
   } catch (err) {
     console.error('Telegram fetch failed:', err)
+    if (savedToDb) {
+      return jsonResponse({
+        ok: true,
+        savedToDb: true,
+        sentToTelegram: false,
+        message: 'Đã lưu vào /admin (Telegram tạm lỗi).',
+      }, 200)
+    }
     return jsonResponse(
       { ok: false, error: 'Lỗi kết nối Telegram. Vui lòng thử lại hoặc nhắn Zalo trực tiếp.' },
       502
