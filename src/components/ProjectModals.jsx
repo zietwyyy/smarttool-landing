@@ -339,6 +339,11 @@ export function ProjectDetailModal({ project, onClose, onOpenDemo, onSendZalo })
       onClose={onClose}
     >
       <div className="space-y-5">
+        {project.image && (
+          <div className="rounded-xl overflow-hidden border border-slate-200">
+            <img src={project.image} alt={project.title} className="w-full h-auto object-cover" />
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 font-semibold">
             <Clock className="w-3.5 h-3.5" />
@@ -395,17 +400,29 @@ export function ProjectDetailModal({ project, onClose, onOpenDemo, onSendZalo })
         </div>
 
         <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              onClose()
-              onOpenDemo(project)
-            }}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-semibold text-sm transition-colors cursor-pointer"
-          >
-            <Play className="w-4 h-4 fill-current" />
-            Xem Demo tương tác
-          </button>
+          {project.demoUrl ? (
+            <a
+              href={project.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-semibold text-sm transition-colors"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              Mở trang Live
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                onOpenDemo(project)
+              }}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-semibold text-sm transition-colors cursor-pointer"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              Xem Demo tương tác
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {

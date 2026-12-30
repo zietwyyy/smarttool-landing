@@ -5,8 +5,11 @@ import Services from './components/Services'
 import PriceEstimator from './components/PriceEstimator'
 import Projects from './components/Projects'
 import { ProjectDemoModal, ProjectDetailModal } from './components/ProjectModals'
+import DeveloperProfile from './components/DeveloperProfile'
 import ProcessSection from './components/ProcessSection'
+import ComparisonAndFaq from './components/ComparisonAndFaq'
 import ContactAndFooter from './components/ContactAndFooter'
+import FloatingActions from './components/FloatingActions'
 import ZaloToast from './components/ZaloToast'
 import { CONTACT_INFO, SERVICES } from './data/smarttoolData'
 
@@ -33,6 +36,14 @@ export default function App() {
   const handleResetEstimator = () => {
     setSelectedServiceId(SERVICES[0].id)
     setSelectedAddonIds([])
+  }
+
+  const handleCopyPhone = async (phone) => {
+    try {
+      await navigator.clipboard.writeText(phone)
+    } catch {
+      // Clipboard fallback safely ignored
+    }
   }
 
   const handleCopyAndOpenZalo = async (message, title) => {
@@ -75,14 +86,24 @@ export default function App() {
           onOpenDemo={(project) => setDemoProject(project)}
         />
 
-        {/* Tạm ẩn mục Đánh giá khách hàng (Feedback) theo yêu cầu, thay bằng Quy trình 3 bước minh bạch */}
+        {/* Dấu ấn cá nhân: Người làm trực tiếp Nguyễn Huy */}
+        <DeveloperProfile
+          onCopyPhone={handleCopyPhone}
+          onCopyAndOpenZalo={handleCopyAndOpenZalo}
+        />
+
+        {/* Quy trình 3 bước minh bạch */}
         <ProcessSection />
+
+        {/* Bảng so sánh chi phí & Hỏi đáp FAQ */}
+        <ComparisonAndFaq />
       </main>
 
-      {/* Compact Footer slate-950 (2 columns: Thông tin Nguyễn Huy/SmartTool + Form gửi yêu cầu nhanh) */}
+      {/* Compact Footer slate-950 (2 columns: Thông tin Nguyễn Huy/SmartTool + Form gửi yêu cầu về Telegram) */}
       <ContactAndFooter
         prefillData={prefillData}
         onCopyAndOpenZalo={handleCopyAndOpenZalo}
+        onCopyPhone={handleCopyPhone}
       />
 
       {/* Modals */}
@@ -98,6 +119,9 @@ export default function App() {
         onClose={() => setDemoProject(null)}
         onSendZalo={handleCopyAndOpenZalo}
       />
+
+      {/* Floating Quick Zalo & Scroll to top */}
+      <FloatingActions onCopyAndOpenZalo={handleCopyAndOpenZalo} />
 
       {/* Toast confirmation after copying & opening Zalo */}
       <ZaloToast notification={zaloToast} onClose={() => setZaloToast(null)} />

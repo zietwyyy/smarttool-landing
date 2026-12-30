@@ -6,8 +6,8 @@ const NAV_LINKS = [
   { label: 'Dịch vụ', href: '#dich-vu' },
   { label: 'Báo giá', href: '#bao-gia' },
   { label: 'Dự án mẫu', href: '#du-an' },
-  { label: 'Quy trình', href: '#quy-trinh' },
-  { label: 'Liên hệ', href: '#lien-he' },
+  { label: 'Giới thiệu', href: '#gioi-thieu' },
+  { label: 'FAQ', href: '#faq' },
 ]
 
 export default function Navbar({ onZaloClick }) {

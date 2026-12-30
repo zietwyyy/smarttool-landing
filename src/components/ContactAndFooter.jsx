@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import {
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   ExternalLink,
   Globe,
+  Loader2,
   MessageCircle,
   Send,
   Terminal,
@@ -11,7 +14,13 @@ import {
 } from 'lucide-react'
 import { CONTACT_INFO, SERVICES } from '../data/smarttoolData'
 
-export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo }) {
+const GitHubMark = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.33.95.1-.74.4-1.25.73-1.53-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+  </svg>
+)
+
+export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo, onCopyPhone }) {
   const [form, setForm] = useState({
     fullName: '',
     phone: '',
@@ -19,7 +28,9 @@ export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo }) {
     description: '',
   })
   const [error, setError] = useState('')
-  const [submittedData, setSubmittedData] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitResult, setSubmitResult] = useState(null) // { data, deliveredToTelegram }
+  const [copiedPhone, setCopiedPhone] = useState(false)
 
   useEffect(() => {
     if (prefillData) {
@@ -28,7 +39,7 @@ export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo }) {
         service: prefillData.serviceTitle || prev.service,
         description: prefillData.description || prev.description,
       }))
-      setSubmittedData(null)
+      setSubmitResult(null)
     }
   }, [prefillData])
 
@@ -36,6 +47,14 @@ export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo }) {
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
     if (error) setError('')
+  }
+
+  const handleCopyPhone = async (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    await onCopyPhone(CONTACT_INFO.zaloPhone)
+    setCopiedPhone(true)
+    window.setTimeout(() => setCopiedPhone(false), 1800)
   }
 
   const buildFormMessage = (data) =>
@@ -48,20 +67,45 @@ export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo }) {
       `• Mô tả: ${data.description || 'Cần tư vấn giải pháp phù hợp.'}`,
     ].join('\n')
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!form.fullName.trim() || !form.phone.trim()) {
       setError('Vui lòng nhập Họ tên và SĐT / Zalo để Nguyễn Huy liên hệ lại.')
       return
     }
     const cleanPhone = form.phone.replace(/\s+/g, '')
-    if (!/^[0-9+]{8,13}$/.test(cleanPhone)) {
+    if (!/^[0-9+]{8,15}$/.test(cleanPhone)) {
       setError('Số điện thoại / Zalo chưa đúng định dạng (ví dụ: 0386331428).')
       return
     }
 
-    setSubmittedData({ ...form })
     setError('')
+    setSubmitting(true)
+
+    const payload = {
+      ...form,
+      phone: cleanPhone,
+      sourceUrl: window.location.href,
+    }
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+
+      if (res.ok) {
+        setSubmitResult({ data: { ...form }, deliveredToTelegram: true })
+      } else {
+        // Fallback gracefully if Telegram env vars aren't set yet (503) or local dev has no Pages Function
+        setSubmitResult({ data: { ...form }, deliveredToTelegram: false })
+      }
+    } catch {
+      setSubmitResult({ data: { ...form }, deliveredToTelegram: false })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -89,8 +133,8 @@ export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo }) {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3 text-sm">
-              <div className="flex items-center gap-3">
+            <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5 text-sm">
+              <div className="flex items-center gap-3 p-1">
                 <span className="w-8 h-8 rounded-lg bg-slate-800 text-teal-400 flex items-center justify-center shrink-0">
                   <UserCheck className="w-4 h-4" />
                 </span>
@@ -102,13 +146,13 @@ export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo }) {
                 </div>
               </div>
 
-              <a
-                href={CONTACT_INFO.zaloUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 group rounded-xl p-2 -mx-2 hover:bg-slate-800/70 transition-colors"
-              >
-                <span className="flex items-center gap-3">
+              <div className="flex items-center justify-between gap-2 group rounded-xl p-2 hover:bg-slate-800/70 transition-colors">
+                <a
+                  href={CONTACT_INFO.zaloUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 flex-1 min-w-0"
+                >
                   <span className="w-8 h-8 rounded-lg accent-gradient text-white flex items-center justify-center shrink-0">
                     <MessageCircle className="w-4 h-4" />
                   </span>
@@ -118,15 +162,32 @@ export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo }) {
                       {CONTACT_INFO.zaloPhone}
                     </span>
                   </span>
-                </span>
-                <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-teal-300" />
-              </a>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyPhone}
+                  aria-label="Sao chép số điện thoại"
+                  className="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 hover:border-teal-400 text-[11px] font-mono text-slate-200 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                >
+                  {copiedPhone ? (
+                    <>
+                      <Check className="w-3 h-3 text-emerald-400" />
+                      Đã copy
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3 text-teal-400" />
+                      Copy
+                    </>
+                  )}
+                </button>
+              </div>
 
               <a
                 href={CONTACT_INFO.facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 group rounded-xl p-2 -mx-2 hover:bg-slate-800/70 transition-colors"
+                className="flex items-center justify-between gap-3 group rounded-xl p-2 hover:bg-slate-800/70 transition-colors"
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <span className="w-8 h-8 rounded-lg bg-slate-800 text-cyan-400 flex items-center justify-center shrink-0">
@@ -142,20 +203,40 @@ export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo }) {
                 <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-cyan-300 shrink-0" />
               </a>
 
-              <div className="flex items-center gap-3 pt-2 border-t border-slate-800">
-                <Clock className="w-4 h-4 text-slate-500 shrink-0 ml-2" />
+              <a
+                href={CONTACT_INFO.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-3 group rounded-xl p-2 hover:bg-slate-800/70 transition-colors"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 rounded-lg bg-slate-800 text-slate-200 flex items-center justify-center shrink-0">
+                    <GitHubMark className="w-4 h-4" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-mono text-slate-400">GITHUB</span>
+                    <span className="text-xs sm:text-sm font-medium text-slate-200 group-hover:text-white truncate block">
+                      {CONTACT_INFO.githubLabel}
+                    </span>
+                  </span>
+                </span>
+                <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-white shrink-0" />
+              </a>
+
+              <div className="flex items-center gap-3 pt-2 border-t border-slate-800 px-2">
+                <Clock className="w-4 h-4 text-slate-500 shrink-0" />
                 <span className="text-xs text-slate-400">{CONTACT_INFO.workingHours}</span>
               </div>
             </div>
           </div>
 
-          {/* Column 2: Quick Request Form */}
+          {/* Column 2: Quick Request Form (Connected to /api/contact Telegram Function) */}
           <div className="lg:col-span-7">
             <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div>
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-teal-400">
-                    // QUICK_REQUEST
+                    // QUICK_REQUEST · TELEGRAM_RELAY
                   </span>
                   <h3 className="text-lg font-bold text-white">Gửi yêu cầu nhanh</h3>
                 </div>
@@ -164,23 +245,36 @@ export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo }) {
                 </span>
               </div>
 
-              {submittedData ? (
+              {submitResult ? (
                 <div className="py-5 text-center space-y-3 animate-fade-slide-up">
                   <CheckCircle2 className="w-10 h-10 text-teal-400 mx-auto" />
                   <h4 className="text-base font-bold text-white">
-                    Đã ghi nhận yêu cầu của {submittedData.fullName}!
+                    {submitResult.deliveredToTelegram
+                      ? `Đã gửi thẳng tới Telegram của ${CONTACT_INFO.owner}!`
+                      : `Đã sẵn sàng gửi yêu cầu của ${submitResult.data.fullName}!`}
                   </h4>
                   <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-                    {CONTACT_INFO.owner} sẽ liên hệ qua số{' '}
-                    <span className="text-white font-mono">{submittedData.phone}</span> sớm nhất.
-                    Cần phản hồi ngay? Bấm copy &amp; mở Zalo bên dưới.
+                    {submitResult.deliveredToTelegram ? (
+                      <>
+                        Cảm ơn <strong className="text-white">{submitResult.data.fullName}</strong>.
+                        Mình đã nhận được thông tin qua Telegram và sẽ phản hồi tới số{' '}
+                        <span className="text-white font-mono">{submitResult.data.phone}</span> sớm
+                        nhất.
+                      </>
+                    ) : (
+                      <>
+                        Kênh gửi Telegram tự động đang chờ kích hoạt biến môi trường. Bấm nút{' '}
+                        <strong className="text-white">Copy yêu cầu &amp; Mở Zalo</strong> bên dưới
+                        để nhắn trực tiếp cho {CONTACT_INFO.owner} ngay nhé!
+                      </>
+                    )}
                   </p>
                   <div className="flex flex-col sm:flex-row justify-center gap-2.5 pt-1">
                     <button
                       type="button"
                       onClick={() =>
                         onCopyAndOpenZalo(
-                          buildFormMessage(submittedData),
+                          buildFormMessage(submitResult.data),
                           'Đã copy yêu cầu & đang mở Zalo!'
                         )
                       }
@@ -192,7 +286,7 @@ export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo }) {
                     <button
                       type="button"
                       onClick={() => {
-                        setSubmittedData(null)
+                        setSubmitResult(null)
                         setForm({
                           fullName: '',
                           phone: '',
@@ -293,10 +387,20 @@ export default function ContactAndFooter({ prefillData, onCopyAndOpenZalo }) {
                   <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
                     <button
                       type="submit"
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl accent-gradient accent-gradient-hover text-white text-sm font-semibold transition-colors cursor-pointer"
+                      disabled={submitting}
+                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl accent-gradient accent-gradient-hover disabled:opacity-70 text-white text-sm font-semibold transition-colors cursor-pointer"
                     >
-                      <Send className="w-4 h-4" />
-                      Gửi yêu cầu
+                      {submitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Đang gửi...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" />
+                          Gửi yêu cầu
+                        </>
+                      )}
                     </button>
                     <button
                       type="button"

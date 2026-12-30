@@ -1,0 +1,22 @@
+{
+  "name": "SmartTool — Nguyễn Huy",
+  "short_name": "SmartTool",
+  "description": "Code Tool Tự Động, Bot Telegram & Web Quản Lý Theo Đúng Nhu Cầu",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0D9488",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
