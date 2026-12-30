@@ -9,6 +9,7 @@ import {
   Lock,
   LogOut,
   MessageCircle,
+  Pencil,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -159,8 +160,9 @@ export default function AdminDashboard({ onBackHome }) {
   const [tab, setTab] = useState('overview') // overview | orders | chats
   const [loading, setLoading] = useState(false)
   const [statusFilter, setStatusFilter] = useState('all')
-  const [showAddOrder, setShowAddOrder] = useState(false)
-  const [newOrder, setNewOrder] = useState({
+  const [showOrderModal, setShowOrderModal] = useState(false)
+  const [editingOrderId, setEditingOrderId] = useState(null)
+  const [orderForm, setOrderForm] = useState({
     customer_name: '',
     phone: '',
     service: SERVICES[0].title,
@@ -292,17 +294,70 @@ export default function AdminDashboard({ onBackHome }) {
     setPassword('')
   }
 
-  const handleCreateOrder = async (e) => {
+  const openCreateModal = () => {
+    setEditingOrderId(null)
+    setOrderForm({
+      customer_name: '',
+      phone: '',
+      service: SERVICES[0].title,
+      source: 'Zalo',
+      status: 'new',
+      total_amount: '',
+      paid_amount: '',
+      note: '',
+    })
+    setShowOrderModal(true)
+  }
+
+  const openEditModal = (order) => {
+    setEditingOrderId(order.id)
+    setOrderForm({
+      customer_name: order.customer_name || '',
+      phone: order.phone || '',
+      service: order.service || SERVICES[0].title,
+      source: order.source || 'Zalo',
+      status: order.status || 'new',
+      total_amount: String(order.total_amount || 0),
+      paid_amount: String(order.paid_amount || 0),
+      note: order.note || '',
+    })
+    setShowOrderModal(true)
+  }
+
+  const applyOrderPatch = async (id, patch) => {
+    if (mode === 'remote') {
+      const res = await fetch('/api/admin/orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, ...patch }),
+      })
+      if (res.ok) {
+        const data = await res.json()
+        setDashboard((prev) => ({
+          ...prev,
+          orders: prev.orders.map((o) => (o.id === id ? data.order : o)),
+        }))
+      }
+    } else {
+      const next = dashboard.orders.map((o) => (o.id === id ? { ...o, ...patch } : o))
+      saveLocalOrders(next)
+      setDashboard((prev) => ({ ...prev, orders: next }))
+    }
+  }
+
+  const handleSaveOrder = async (e) => {
     e.preventDefault()
-    if (!newOrder.customer_name.trim()) return
+    if (!orderForm.customer_name.trim()) return
 
     const payload = {
-      ...newOrder,
-      total_amount: Number(String(newOrder.total_amount).replace(/[^0-9]/g, '')) || 0,
-      paid_amount: Number(String(newOrder.paid_amount).replace(/[^0-9]/g, '')) || 0,
+      ...orderForm,
+      total_amount: Number(String(orderForm.total_amount).replace(/[^0-9]/g, '')) || 0,
+      paid_amount: Number(String(orderForm.paid_amount).replace(/[^0-9]/g, '')) || 0,
     }
 
-    if (mode === 'remote') {
+    if (editingOrderId !== null) {
+      await applyOrderPatch(editingOrderId, payload)
+    } else if (mode === 'remote') {
       const res = await fetch('/api/admin/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -324,38 +379,31 @@ export default function AdminDashboard({ onBackHome }) {
       setDashboard((prev) => ({ ...prev, orders: next }))
     }
 
-    setNewOrder({
-      customer_name: '',
-      phone: '',
-      service: SERVICES[0].title,
-      source: 'Zalo',
-      status: 'new',
-      total_amount: '',
-      paid_amount: '',
-      note: '',
-    })
-    setShowAddOrder(false)
+    setEditingOrderId(null)
+    setShowOrderModal(false)
   }
 
-  const handleUpdateOrderStatus = async (id, status) => {
-    if (mode === 'remote') {
-      const res = await fetch('/api/admin/orders', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, status }),
-      })
-      if (res.ok) {
-        const data = await res.json()
-        setDashboard((prev) => ({
-          ...prev,
-          orders: prev.orders.map((o) => (o.id === id ? data.order : o)),
-        }))
+  const handleUpdateOrderStatus = async (order, nextStatus) => {
+    const remaining = Math.max(0, (Number(order.total_amount) || 0) - (Number(order.paid_amount) || 0))
+    const patch = { status: nextStatus }
+
+    if (nextStatus === 'completed' && remaining > 0) {
+      const paidFull = window.confirm(
+        `Đơn ${order.order_code} còn thiếu ${formatVNDFull(remaining)}.\nKhách đã thanh toán đủ ${formatVNDFull(order.total_amount)} luôn chưa?\n\n• OK: Cập nhật Đã thu = Tổng tiền (công nợ về 0đ)\n• Cancel: Chỉ đổi trạng thái, vẫn giữ công nợ cần thu`
+      )
+      if (paidFull) {
+        patch.paid_amount = Number(order.total_amount) || 0
       }
-    } else {
-      const next = dashboard.orders.map((o) => (o.id === id ? { ...o, status } : o))
-      saveLocalOrders(next)
-      setDashboard((prev) => ({ ...prev, orders: next }))
     }
+
+    await applyOrderPatch(order.id, patch)
+  }
+
+  const handleMarkPaidFull = async (order) => {
+    await applyOrderPatch(order.id, {
+      paid_amount: Number(order.total_amount) || 0,
+      status: order.status === 'cancelled' ? order.status : 'completed',
+    })
   }
 
   const handleDeleteOrder = async (id) => {
@@ -647,7 +695,7 @@ export default function AdminDashboard({ onBackHome }) {
               type="button"
               onClick={() => {
                 setTab('orders')
-                setShowAddOrder(true)
+                openCreateModal()
               }}
               className="px-3 py-2 rounded-xl accent-gradient accent-gradient-hover text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
             >
@@ -759,8 +807,8 @@ export default function AdminDashboard({ onBackHome }) {
                     <th className="px-4 py-3">Nguồn</th>
                     <th className="px-4 py-3">Trạng thái</th>
                     <th className="px-4 py-3 text-right">Tổng tiền</th>
-                    <th className="px-4 py-3 text-right">Đã thu</th>
-                    <th className="px-4 py-3 text-right">Xóa</th>
+                    <th className="px-4 py-3 text-right">Đã thu / Còn nợ</th>
+                    <th className="px-4 py-3 text-right">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -771,56 +819,102 @@ export default function AdminDashboard({ onBackHome }) {
                       </td>
                     </tr>
                   ) : (
-                    filteredOrders.map((order) => (
-                      <tr key={order.id} className="hover:bg-slate-50/70">
-                        <td className="px-4 py-3">
-                          <div className="font-mono text-[11px] text-teal-700 font-bold">
-                            {order.order_code}
-                          </div>
-                          <div className="font-semibold text-slate-900">{order.customer_name}</div>
-                          {order.phone && (
-                            <div className="text-[11px] font-mono text-slate-500">{order.phone}</div>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-slate-700">{order.service}</td>
-                        <td className="px-4 py-3">
-                          <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-medium">
-                            {order.source}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3">
-                          <select
-                            value={order.status}
-                            onChange={(e) => handleUpdateOrderStatus(order.id, e.target.value)}
-                            className={`px-2 py-1 rounded-lg border text-xs font-semibold cursor-pointer ${
-                              STATUS_META[order.status]?.cls || ''
-                            }`}
-                          >
-                            {Object.entries(STATUS_META).map(([key, meta]) => (
-                              <option key={key} value={key}>
-                                {meta.label}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td className="px-4 py-3 text-right font-mono font-semibold text-slate-900">
-                          {formatVNDFull(order.total_amount || 0)}
-                        </td>
-                        <td className="px-4 py-3 text-right font-mono font-bold text-teal-700">
-                          {formatVNDFull(order.paid_amount || 0)}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <button
-                            type="button"
-                            aria-label="Xóa đơn hàng"
-                            onClick={() => handleDeleteOrder(order.id)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))
+                    filteredOrders.map((order) => {
+                      const remaining = Math.max(
+                        0,
+                        (Number(order.total_amount) || 0) - (Number(order.paid_amount) || 0)
+                      )
+                      return (
+                        <tr key={order.id} className="hover:bg-slate-50/70">
+                          <td className="px-4 py-3">
+                            <div className="font-mono text-[11px] text-teal-700 font-bold">
+                              {order.order_code}
+                            </div>
+                            <div className="font-semibold text-slate-900">
+                              {order.customer_name}
+                            </div>
+                            {order.phone && (
+                              <div className="text-[11px] font-mono text-slate-500">
+                                {order.phone}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-slate-700">{order.service}</td>
+                          <td className="px-4 py-3">
+                            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-medium">
+                              {order.source}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <select
+                              value={order.status}
+                              onChange={(e) => handleUpdateOrderStatus(order, e.target.value)}
+                              className={`px-2 py-1 rounded-lg border text-xs font-semibold cursor-pointer ${
+                                STATUS_META[order.status]?.cls || ''
+                              }`}
+                            >
+                              {Object.entries(STATUS_META).map(([key, meta]) => (
+                                <option key={key} value={key}>
+                                  {meta.label}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="px-4 py-3 text-right font-mono font-semibold text-slate-900">
+                            {formatVNDFull(order.total_amount || 0)}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="font-mono font-bold text-teal-700">
+                              {formatVNDFull(order.paid_amount || 0)}
+                            </div>
+                            {order.status !== 'cancelled' && remaining > 0 ? (
+                              <div className="text-[10.5px] font-mono text-amber-700 mt-0.5">
+                                Thiếu {formatVNDFull(remaining)}
+                              </div>
+                            ) : (
+                              order.status !== 'cancelled' &&
+                              (order.total_amount || 0) > 0 && (
+                                <div className="text-[10.5px] font-mono text-emerald-600 mt-0.5">
+                                  Đã thu đủ
+                                </div>
+                              )
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="inline-flex items-center gap-1">
+                              {order.status !== 'cancelled' && remaining > 0 && (
+                                <button
+                                  type="button"
+                                  title="Đánh dấu đã thu đủ 100%"
+                                  onClick={() => handleMarkPaidFull(order)}
+                                  className="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 text-[11px] font-semibold whitespace-nowrap cursor-pointer"
+                                >
+                                  Thu đủ
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                title="Sửa đơn hàng"
+                                aria-label="Sửa đơn hàng"
+                                onClick={() => openEditModal(order)}
+                                className="p-1.5 rounded-lg text-slate-500 hover:text-sky-700 hover:bg-sky-50 cursor-pointer"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                title="Xóa đơn hàng"
+                                aria-label="Xóa đơn hàng"
+                                onClick={() => handleDeleteOrder(order.id)}
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })
                   )}
                 </tbody>
               </table>
@@ -857,114 +951,168 @@ export default function AdminDashboard({ onBackHome }) {
         )}
       </main>
 
-      {/* Add Order Modal */}
-      {showAddOrder && (
+      {/* Add / Edit Order Modal */}
+      {showOrderModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60"
-          onClick={() => setShowAddOrder(false)}
+          onClick={() => setShowOrderModal(false)}
         >
           <div
             className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900">Thêm đơn hàng mới</h3>
+              <h3 className="text-base font-bold text-slate-900">
+                {editingOrderId !== null ? 'Chỉnh sửa đơn hàng' : 'Thêm đơn hàng mới'}
+              </h3>
               <button
                 type="button"
-                onClick={() => setShowAddOrder(false)}
+                onClick={() => setShowOrderModal(false)}
                 className="text-slate-400 hover:text-slate-800 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateOrder} className="space-y-3 text-sm">
+            <form onSubmit={handleSaveOrder} className="space-y-3 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  required
-                  value={newOrder.customer_name}
-                  onChange={(e) => setNewOrder((p) => ({ ...p, customer_name: e.target.value }))}
-                  placeholder="Tên khách hàng *"
-                  className="px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-                <input
-                  type="tel"
-                  value={newOrder.phone}
-                  onChange={(e) => setNewOrder((p) => ({ ...p, phone: e.target.value }))}
-                  placeholder="SĐT / Zalo"
-                  className="px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <select
-                  value={newOrder.service}
-                  onChange={(e) => setNewOrder((p) => ({ ...p, service: e.target.value }))}
-                  className="px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                >
-                  {SERVICES.map((s) => (
-                    <option key={s.id} value={s.title}>
-                      {s.title}
-                    </option>
-                  ))}
-                  <option value="Khác theo yêu cầu">Khác theo yêu cầu</option>
-                </select>
-                <select
-                  value={newOrder.source}
-                  onChange={(e) => setNewOrder((p) => ({ ...p, source: e.target.value }))}
-                  className="px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                >
-                  {['Zalo', 'Facebook', 'Website', 'Bot Chat', 'Khác'].map((src) => (
-                    <option key={src} value={src}>
-                      {src}
-                    </option>
-                  ))}
-                </select>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Tên khách hàng *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={orderForm.customer_name}
+                    onChange={(e) => setOrderForm((p) => ({ ...p, customer_name: e.target.value }))}
+                    placeholder="Ví dụ: Anh Đức Trọng"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    SĐT / Zalo
+                  </label>
+                  <input
+                    type="tel"
+                    value={orderForm.phone}
+                    onChange={(e) => setOrderForm((p) => ({ ...p, phone: e.target.value }))}
+                    placeholder="09xxxxxxxx"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <select
-                  value={newOrder.status}
-                  onChange={(e) => setNewOrder((p) => ({ ...p, status: e.target.value }))}
-                  className="px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                >
-                  {Object.entries(STATUS_META).map(([k, m]) => (
-                    <option key={k} value={k}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={newOrder.total_amount}
-                  onChange={(e) => setNewOrder((p) => ({ ...p, total_amount: e.target.value }))}
-                  placeholder="Tổng tiền (VND)"
-                  className="px-3 py-2 rounded-xl border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={newOrder.paid_amount}
-                  onChange={(e) => setNewOrder((p) => ({ ...p, paid_amount: e.target.value }))}
-                  placeholder="Đã thu (VND)"
-                  className="px-3 py-2 rounded-xl border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Dịch vụ
+                  </label>
+                  <select
+                    value={orderForm.service}
+                    onChange={(e) => setOrderForm((p) => ({ ...p, service: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  >
+                    {SERVICES.map((s) => (
+                      <option key={s.id} value={s.title}>
+                        {s.title}
+                      </option>
+                    ))}
+                    <option value="Yêu cầu từ Bot Chat CSKH">Yêu cầu từ Bot Chat CSKH</option>
+                    <option value="Khác theo yêu cầu">Khác theo yêu cầu</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Nguồn
+                  </label>
+                  <select
+                    value={orderForm.source}
+                    onChange={(e) => setOrderForm((p) => ({ ...p, source: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  >
+                    {['Zalo', 'Facebook', 'Website', 'Bot Chat', 'Khác'].map((src) => (
+                      <option key={src} value={src}>
+                        {src}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Trạng thái
+                  </label>
+                  <select
+                    value={orderForm.status}
+                    onChange={(e) => setOrderForm((p) => ({ ...p, status: e.target.value }))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  >
+                    {Object.entries(STATUS_META).map(([k, m]) => (
+                      <option key={k} value={k}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
-              <textarea
-                rows={2}
-                value={newOrder.note}
-                onChange={(e) => setNewOrder((p) => ({ ...p, note: e.target.value }))}
-                placeholder="Ghi chú ngắn..."
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
-              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                    Tổng tiền chốt (VND)
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={orderForm.total_amount}
+                    onChange={(e) => setOrderForm((p) => ({ ...p, total_amount: e.target.value }))}
+                    placeholder="Ví dụ: 1700000"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[11px] font-semibold text-slate-500">
+                      Đã thu / Đã cọc (VND)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOrderForm((p) => ({ ...p, paid_amount: p.total_amount }))
+                      }
+                      className="text-[10.5px] font-semibold text-teal-700 hover:underline cursor-pointer"
+                    >
+                      Thu đủ 100%
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={orderForm.paid_amount}
+                    onChange={(e) => setOrderForm((p) => ({ ...p, paid_amount: e.target.value }))}
+                    placeholder="Ví dụ: 700000"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                  Ghi chú ngắn
+                </label>
+                <textarea
+                  rows={2}
+                  value={orderForm.note}
+                  onChange={(e) => setOrderForm((p) => ({ ...p, note: e.target.value }))}
+                  placeholder="Ghi chú tiến độ, file mẫu..."
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+              </div>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowAddOrder(false)}
+                  onClick={() => setShowOrderModal(false)}
                   className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer"
                 >
                   Hủy
@@ -973,7 +1121,7 @@ export default function AdminDashboard({ onBackHome }) {
                   type="submit"
                   className="px-5 py-2 rounded-xl accent-gradient text-white text-xs font-semibold cursor-pointer"
                 >
-                  Lưu đơn hàng
+                  {editingOrderId !== null ? 'Lưu thay đổi' : 'Lưu đơn hàng'}
                 </button>
               </div>
             </form>

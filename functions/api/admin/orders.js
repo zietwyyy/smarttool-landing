@@ -74,9 +74,16 @@ export async function onRequestPatch({ request, env }) {
   const id = Number(body?.id)
   if (!Number.isFinite(id)) return json({ ok: false, error: 'Thiếu ID đơn hàng.' }, 400)
 
+  const customerName =
+    body?.customer_name !== undefined ? String(body.customer_name).trim().slice(0, 120) : null
+  const phone = body?.phone !== undefined ? String(body.phone).trim().slice(0, 30) : null
+  const service = body?.service !== undefined ? String(body.service).trim().slice(0, 120) : null
+  const source = body?.source !== undefined ? String(body.source).trim().slice(0, 40) : null
   const status = VALID_STATUSES.has(body?.status) ? body.status : null
-  const totalAmount = body?.total_amount !== undefined ? Math.max(0, Math.round(Number(body.total_amount) || 0)) : null
-  const paidAmount = body?.paid_amount !== undefined ? Math.max(0, Math.round(Number(body.paid_amount) || 0)) : null
+  const totalAmount =
+    body?.total_amount !== undefined ? Math.max(0, Math.round(Number(body.total_amount) || 0)) : null
+  const paidAmount =
+    body?.paid_amount !== undefined ? Math.max(0, Math.round(Number(body.paid_amount) || 0)) : null
   const note = body?.note !== undefined ? String(body.note).slice(0, 500) : null
 
   try {
@@ -85,10 +92,16 @@ export async function onRequestPatch({ request, env }) {
 
     await env.DB.prepare(
       `UPDATE orders
-       SET status = ?, total_amount = ?, paid_amount = ?, note = ?, updated_at = datetime('now')
+       SET customer_name = ?, phone = ?, service = ?, source = ?,
+           status = ?, total_amount = ?, paid_amount = ?, note = ?,
+           updated_at = datetime('now')
        WHERE id = ?`
     )
       .bind(
+        customerName || existing.customer_name,
+        phone ?? existing.phone,
+        service || existing.service,
+        source || existing.source,
         status ?? existing.status,
         totalAmount ?? existing.total_amount,
         paidAmount ?? existing.paid_amount,
