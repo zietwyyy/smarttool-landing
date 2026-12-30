@@ -1,17 +1,17 @@
 // Cloudflare Pages Function: POST /api/chat
 // Bot CSKH tự động cho SmartTool (Nguyễn Huy)
 // - Nếu có biến môi trường GEMINI_API_KEY trên Cloudflare: trả lời bằng AI tự nhiên
-// - Tự thử nhiều model Gemini (gemini-2.5-flash -> gemini-2.0-flash -> gemini-flash-latest)
-// - Nếu chưa gắn key hoặc API tạm lỗi: trả mode "rule_fallback" để client dùng kịch bản CSKH 0đ
+// - Ưu tiên model nhanh & ổn định trên free tier: gemini-2.5-flash-lite -> gemini-2.5-flash -> gemini-2.0-flash-lite -> gemini-2.0-flash
+// - Nếu API tạm lỗi/quá tải (503/429): trả mode "rule_fallback" ngay để client dùng kịch bản CSKH 0đ
 // - Nếu có binding D1 (env.DB): tự lưu log câu hỏi để Nguyễn Huy xem trong /admin
 
 import { json } from './_lib/auth.js'
 
 const GEMINI_MODELS = [
-  'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-2.0-flash',
-  'gemini-flash-latest',
+  { id: 'gemini-2.5-flash-lite', noThinking: true },
+  { id: 'gemini-2.0-flash-lite', noThinking: false },
+  { id: 'gemini-2.5-flash', noThinking: true },
+  { id: 'gemini-2.0-flash', noThinking: false },
 ]
 
 const SYSTEM_PROMPT = `Bạn là trợ lý CSKH tự động của SmartTool — dịch vụ nhận code tool, bot và web quản lý trực tiếp bởi Nguyễn Huy (không qua trung gian).
@@ -51,20 +51,26 @@ export async function onRequestPost({ request, env }) {
   if (env?.GEMINI_API_KEY) {
     for (const model of GEMINI_MODELS) {
       try {
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
+        const generationConfig = {
+          temperature: 0.4,
+          maxOutputTokens: 280,
+        }
+        if (model.noThinking) {
+          generationConfig.thinkingConfig = { thinkingBudget: 0 }
+        }
+
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model.id}:generateContent`
         const aiRes = await fetch(apiUrl, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'x-goog-api-key': env.GEMINI_API_KEY,
           },
+          signal: AbortSignal.timeout(7000),
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
             contents: [{ role: 'user', parts: [{ text: message }] }],
-            generationConfig: {
-              temperature: 0.4,
-              maxOutputTokens: 320,
-            },
+            generationConfig,
           }),
         })
 
@@ -76,15 +82,14 @@ export async function onRequestPost({ request, env }) {
           if (aiText) {
             reply = aiText
             mode = 'ai'
-            usedModel = model
+            usedModel = model.id
             break
           }
         } else if (aiRes.status === 401 || aiRes.status === 403) {
-          // Invalid or restricted key — stop trying other models
           break
         }
       } catch (err) {
-        console.error(`Gemini chat error (${model}):`, err)
+        console.error(`Gemini chat error (${model.id}):`, err)
       }
     }
   }
