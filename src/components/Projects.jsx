@@ -257,7 +257,7 @@ export default function Projects({ onViewDetails, onOpenDemo }) {
               {/* Body */}
               <div className="flex flex-col flex-1 p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-2 text-[11px] mb-2 font-mono">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <span className="px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-800 font-semibold">
                       {project.code}
                     </span>
@@ -265,7 +265,7 @@ export default function Projects({ onViewDetails, onOpenDemo }) {
                       {project.category}
                     </span>
                   </div>
-                  <span className="font-semibold text-slate-600">{project.priceRange}</span>
+                  <span className="font-semibold text-slate-600 shrink-0">{project.priceRange}</span>
                 </div>
 
                 <h3 className="text-lg font-bold text-[#0F172A] leading-snug mb-2">

@@ -9,6 +9,7 @@ export const CONTACT_INFO = {
   zaloPhone: '0386331428',
   zaloDisplay: '0386 331 428',
   zaloUrl: 'https://zalo.me/0386331428',
+  telUrl: 'tel:0386331428',
   facebookUrl: 'https://facebook.com/smarttoolcode',
   facebookLabel: 'facebook.com/smarttoolcode',
   githubUrl: 'https://github.com/zietwyyy',
@@ -182,108 +183,206 @@ export const PROJECT_FILTERS = [
 export const PROJECTS = [
   {
     id: 'warehouse-rbac',
+    slug: 'he-thong-quan-ly-nhap-xuat-va-phan-quyen',
     code: 'PRJ-01',
+    isSample: true,
     filterKey: 'warehouse',
     title: 'Hệ thống quản lý nhập-xuất & phân quyền',
     category: 'Web Quản Lý Mini',
     thumbnailType: 'warehouse',
-    // Khi có ảnh chụp màn hình thật, bỏ vào public/projects/ và khai báo: image: '/projects/kho.png'
-    image: null,
-    // Link live/video demo thật (nếu có): demoUrl: 'https://...'
+    image: '/projects/warehouse-desktop.png',
     demoUrl: null,
     priceRange: '2.8tr – 3.9tr',
     duration: '5 ngày',
+    clientType: 'Cửa hàng / Kho vật tư nhỏ',
     shortDesc:
       'Quản lý tồn kho đa chi nhánh, lập phiếu nhập/xuất, kiểm soát quyền hạn nhân viên và thống kê doanh thu trực quan.',
     tags: ['React', 'Node.js', 'PostgreSQL', 'RBAC'],
-    metrics: 'Giảm 70% sai sót tồn kho',
+    metrics: 'Giảm sai sót tồn kho rõ rệt',
     challenge:
-      'Khách hàng đang quản lý hơn 600 mã hàng bằng nhiều file Excel rời rạc giữa 3 nhân viên, thường xuyên bị lệch số liệu nhập-xuất và khó biết ai đã chỉnh sửa phiếu.',
+      'Nhiều cửa hàng và kho vật tư nhỏ đang quản lý hàng trăm mã hàng bằng nhiều file Excel rời rạc giữa nhiều nhân viên, dễ lệch số liệu nhập–xuất và khó biết ai đã chỉnh sửa phiếu.',
     solution:
-      'SmartTool xây dựng web app gọn nhẹ chạy trên trình duyệt, phân tách rõ quyền Admin và Nhân viên kho, tự động trừ tồn khi xuất phiếu và lưu vết toàn bộ lịch sử thao tác.',
+      'SmartTool thiết kế web app gọn nhẹ chạy thẳng trên trình duyệt (dùng tốt cả máy tính & điện thoại), tách rõ quyền Admin và Nhân viên kho, tự động trừ tồn khi xuất phiếu và lưu vết toàn bộ lịch sử thao tác.',
     features: [
       'Đăng nhập & phân quyền chi tiết: Chủ shop, Quản lý kho, Nhân viên bán hàng',
       'Tạo phiếu nhập/xuất nhanh, tự động tính giá vốn & cảnh báo tồn kho tối thiểu',
-      'Xuất báo cáo nhập-xuất-tồn ra file Excel chỉ với 1 click',
-      'Giao diện chuẩn mobile giúp kiểm kho trực tiếp bằng điện thoại',
+      'Xuất báo cáo nhập–xuất–tồn ra file Excel chỉ với 1 click',
+      'Giao diện responsive chuẩn mobile giúp kiểm kho trực tiếp bằng điện thoại',
+    ],
+    targetAudience: [
+      'Chủ shop phụ kiện, điện tử, thời trang hoặc kho vật tư 1–3 chi nhánh',
+      'Đội ngũ nhỏ muốn thoát cảnh chia sẻ nhiều file Excel dễ lệch số',
+      'Người cần phân quyền rõ Admin / Nhân viên nhưng không muốn trả phí SaaS hàng tháng',
+    ],
+    architecture: [
+      'Giao diện: React + Tailwind CSS tốc độ cao, tối ưu thao tác nhanh trên điện thoại & desktop',
+      'Backend & Phân quyền: Node.js REST API + RBAC middleware kiểm soát chặt quyền theo vai trò',
+      'Cơ sở dữ liệu: PostgreSQL hoặc Cloudflare D1 (tối ưu chi phí vận hành theo quy mô)',
+    ],
+    deliverables: [
+      'Web app deploy sẵn kèm HTTPS bảo mật',
+      'Tài khoản Admin & mẫu phân quyền nhân viên',
+      'Hướng dẫn sử dụng & hỗ trợ sửa lỗi 30 ngày sau bàn giao',
+    ],
+    gallery: [
+      {
+        src: '/projects/warehouse-desktop.png',
+        caption: 'Bản mẫu tham khảo: Dashboard tồn kho, cảnh báo sắp hết hàng và nhật ký phân quyền Admin / Nhân viên.',
+      },
     ],
   },
   {
     id: 'excel-merger',
+    slug: 'tool-loc-va-gop-file-excel-tu-dong',
     code: 'PRJ-02',
+    isSample: true,
     filterKey: 'excel',
     title: 'Tool lọc & gộp file Excel tự động',
     category: 'Tool Python / Excel',
     thumbnailType: 'excel',
-    image: null,
+    image: '/projects/excel-desktop.png',
     demoUrl: null,
     priceRange: '350k – 650k',
     duration: '2 ngày',
+    clientType: 'Kế toán / Vận hành TMĐT',
     shortDesc:
       'Gộp hàng chục file báo cáo bán hàng từ nhiều nguồn, tự lọc dữ liệu trùng, chuẩn hóa cột và xuất file tổng hợp trong 2.3 giây.',
     tags: ['Python', 'Pandas', 'OpenPyXL', 'File .EXE'],
-    metrics: 'Tiết kiệm 10 giờ/tuần',
+    metrics: 'Tiết kiệm hàng giờ thao tác lặp lại',
     challenge:
-      'Bộ phận kế toán mỗi tuần phải tổng hợp thủ công 25–40 file Excel xuất từ sàn TMĐT và đơn vị vận chuyển với tên cột không đồng nhất.',
+      'Bộ phận kế toán / vận hành sàn TMĐT mỗi tuần phải tổng hợp thủ công 20–40 file Excel xuất từ Shopee, TikTok Shop và đơn vị vận chuyển với tên cột không đồng nhất.',
     solution:
-      'Phát triển công cụ desktop kéo-thả (.exe) không yêu cầu cài đặt môi trường. Tự động nhận diện cột chuẩn, lọc dòng trùng mã đơn, tính chênh lệch phí và xuất file báo cáo có định dạng sẵn.',
+      'Xây dựng công cụ desktop kéo–thả (.exe) không yêu cầu cài đặt môi trường Python. Tự động nhận diện cột chuẩn, lọc dòng trùng mã đơn, cảnh báo lệch tiền COD và xuất file báo cáo có định dạng sẵn.',
     features: [
       'Xử lý đồng thời 50+ file .xlsx / .csv chỉ trong vài giây',
       'Tự động phát hiện trùng mã đơn, thiếu số điện thoại hoặc lệch tiền thu hộ',
-      'Ghi log rõ ràng những dòng lỗi để nhân viên kiểm tra nhanh',
-      'Chạy offline trên Windows, bảo mật dữ liệu nội bộ tuyệt đối',
+      'Ghi log rõ ràng những dòng lỗi sang sheet riêng để nhân viên kiểm tra nhanh',
+      'Chạy 100% offline trên Windows, bảo mật tuyệt đối dữ liệu nội bộ',
+    ],
+    targetAudience: [
+      'Chủ shop Shopee / TikTok Shop / Lazada cần đối soát đơn & phí vận chuyển',
+      'Nhân viên kế toán, hành chính hay tổng hợp báo cáo từ nhiều chi nhánh',
+      'Người không rành code nhưng muốn bấm 1 nút là ra file Excel sạch đẹp',
+    ],
+    architecture: [
+      'Core xử lý dữ liệu: Python + Pandas tối ưu đọc/gộp hàng nghìn dòng trong vài giây',
+      'Định dạng xuất báo cáo: OpenPyXL tự kẻ bảng, tô màu cảnh báo và gắn công thức SUM',
+      'Đóng gói phát hành: PyInstaller xuất 1 file .exe chạy ngay trên Windows không cần cài thêm',
+    ],
+    deliverables: [
+      'File chạy .exe hoàn chỉnh dùng offline trên Windows',
+      'Cấu hình chuẩn hóa đúng theo mẫu file Excel thực tế của bạn',
+      'Video ngắn / tài liệu hướng dẫn thao tác chi tiết',
+    ],
+    gallery: [
+      {
+        src: '/projects/excel-desktop.png',
+        caption: 'Bản mẫu tham khảo: Giao diện nạp nhiều file .xlsx/.csv, tùy chọn lọc trùng và log kết quả 2.3s.',
+      },
     ],
   },
   {
     id: 'telegram-order-bot',
+    slug: 'bot-thong-bao-don-hang-telegram',
     code: 'PRJ-03',
+    isSample: true,
     filterKey: 'telegram',
     title: 'Bot thông báo đơn hàng Telegram',
     category: 'Bot & Tự Động Hóa',
     thumbnailType: 'telegram',
-    image: null,
+    image: '/projects/telegram-desktop.png',
     demoUrl: null,
     priceRange: '550k – 950k',
     duration: '2 ngày',
+    clientType: 'Shop online / Dịch vụ tư vấn',
     shortDesc:
       'Tự động bắn tin nhắn chi tiết mỗi khi có đơn hàng mới từ Website/Google Sheet vào nhóm Telegram kèm nút xác nhận trạng thái.',
     tags: ['Node.js', 'Telegram API', 'Webhook', 'Sheet'],
     metrics: 'Phản hồi đơn dưới 2 giây',
     challenge:
-      'Chủ shop thường bỏ lỡ đơn hàng đặt ngoài giờ hành chính trên Landing Page vì phải mở Google Sheet kiểm tra thủ công liên tục.',
+      'Chủ shop thường bỏ lỡ đơn hàng đặt ngoài giờ hành chính trên Landing Page hoặc Google Form vì phải mở bảng tính kiểm tra thủ công liên tục.',
     solution:
-      'Thiết lập Webhook kết nối trực tiếp Form website và Google Sheet tới Telegram Bot. Nhân viên nhận thông báo ngay lập tức và có thể bấm nút "Xác nhận" ngay trong khung chat.',
+      'Thiết lập Webhook kết nối trực tiếp Form website và Google Sheet tới Telegram Bot. Nhân viên nhận thông báo ngay lập tức và có thể bấm nút xác nhận trạng thái ngay trong khung chat.',
     features: [
       'Gửi đầy đủ tên khách, SĐT, sản phẩm, giá trị đơn & nguồn truy cập',
       'Nút bấm tương tác ngay trong Telegram: Xác nhận đơn, Đã giao, Hủy đơn',
-      'Tự động đồng bộ trạng thái ngược lại Google Sheet báo cáo',
-      'Báo cáo tổng kết số đơn & doanh thu tự động lúc 21:00 mỗi ngày',
+      'Tự động đồng bộ trạng thái ngược lại Google Sheet / Database báo cáo',
+      'Báo cáo tổng kết số đơn & doanh thu tự động cuối ngày lúc 21:00',
+    ],
+    targetAudience: [
+      'Shop bán hàng qua Landing Page, Google Form hoặc website cá nhân',
+      'Đội ngũ tư vấn dịch vụ cần bắt lead ngay khi khách để lại SĐT',
+      'Chủ doanh nghiệp nhỏ muốn nhận báo cáo tổng kết cuối ngày tự động trên điện thoại',
+    ],
+    architecture: [
+      'Kết nối sự kiện: Webhook / Cloudflare Workers tiếp nhận đơn tức thì 24/7',
+      'Kênh thông báo: Telegram Bot API (gửi tin HTML rõ ràng, không tốn phí SMS)',
+      'Lưu trữ & đồng bộ: Google Sheets API hoặc Cloudflare D1 lưu vết mọi yêu cầu',
+    ],
+    deliverables: [
+      'Bot Telegram riêng do chính bạn nắm giữ Token',
+      'Kết nối live vào form website hoặc Google Sheet hiện có',
+      'Hướng dẫn tự thêm/bớt người nhận thông báo trong nhóm',
+    ],
+    gallery: [
+      {
+        src: '/projects/telegram-desktop.png',
+        caption: 'Bản mẫu tham khảo: Sơ đồ luồng Webhook 24/7 và giao diện tin báo đơn + báo cáo tổng kết cuối ngày.',
+      },
     ],
   },
   {
     id: 'smarttool-landing-case',
+    slug: 'landing-page-cloudflare-0d-form-telegram-ai',
     code: 'PRJ-04',
+    isSample: false,
     filterKey: 'landing',
-    title: 'Landing Page 0đ hosting + Form báo Telegram',
+    title: 'Landing Page 0đ hosting + Form Telegram & Bot AI',
     category: 'Web / Landing Page',
     thumbnailType: 'landing',
-    image: null,
+    image: '/projects/landing-desktop.png',
     demoUrl: 'https://smarttoolcode.pages.dev/',
-    priceRange: '700k – 1.4tr',
+    priceRange: '700k – 1.5tr+',
     duration: '2–3 ngày',
+    clientType: 'Dự án thực tế của SmartTool',
     shortDesc:
-      'Chính là trang web bạn đang xem: Bento Grid tốc độ cao, chuẩn SEO, chạy 0đ trên Cloudflare Pages và tích hợp sẵn Function bắn đơn về Telegram.',
-    tags: ['React', 'Tailwind', 'Cloudflare Pages', 'SEO'],
+      'Chính là hệ thống bạn đang xem: Bento Grid tốc độ cao, chuẩn SEO, chạy 0đ trên Cloudflare Pages, tích hợp D1, Telegram Relay, VietQR và Bot AI.',
+    tags: ['React', 'Tailwind', 'Cloudflare D1', 'Gemini AI'],
     metrics: '0đ phí duy trì hosting/tháng',
     challenge:
-      'Nhiều cá nhân và cửa hàng muốn có web giới thiệu dịch vụ chuyên nghiệp, tự tính báo giá nhanh và nhận khách qua Zalo/Telegram nhưng không muốn tốn phí server hàng tháng.',
+      'Nhiều cá nhân và cửa hàng muốn có web dịch vụ chuyên nghiệp, tự tính báo giá nhanh, quản lý đơn hàng gọn và nhận khách qua Zalo/Telegram nhưng không muốn tốn phí thuê server hàng tháng.',
     solution:
-      'Xây dựng kiến trúc tĩnh với React + Vite triển khai trên Cloudflare Pages kèm Serverless Function (/api/contact) chuyển tiếp form thẳng vào Telegram, tối ưu OpenGraph & JSON-LD.',
+      'Xây dựng kiến trúc hiện đại với React + Vite triển khai trên Cloudflare Pages kèm Serverless Functions (/api/contact, /api/chat, /api/admin/*), D1 SQLite miễn phí, VietQR MB Bank và tối ưu SEO/OpenGraph.',
     features: [
       'Tốc độ tải nhanh, chuẩn mobile, có sẵn ảnh bìa og-image cho Zalo / Messenger',
-      '0đ chi phí hosting & HTTPS tự động trên hạ tầng Cloudflare',
-      'Công cụ tự ước tính chi phí tương tác, copy yêu cầu gửi thẳng Zalo',
-      'Chuẩn SEO kỹ thuật: sitemap.xml, robots.txt, JSON-LD, PWA manifest',
+      '0đ chi phí hosting & HTTPS tự động trên hạ tầng Cloudflare Pages',
+      'Công cụ tự ước tính chi phí, mã QR thanh toán động & Bot CSKH AI 24/7',
+      'Trang quản trị /admin bảo mật: theo dõi lượt truy cập, đơn hàng & công nợ',
+    ],
+    targetAudience: [
+      'Freelancer, chủ shop, spa, dịch vụ kỹ thuật muốn có web bán hàng chuyên nghiệp 0đ hosting',
+      'Người cần nhận thông tin khách thẳng về Telegram thay vì kiểm tra email thủ công',
+      'Đội nhóm muốn tích hợp luôn báo giá nhanh, QR đặt cọc và trang quản trị mini',
+    ],
+    architecture: [
+      'Frontend: React + Vite + Tailwind CSS, thiết kế Bento Grid tối ưu tốc độ & SEO kỹ thuật',
+      'Serverless API: Cloudflare Pages Functions nối Telegram Bot API & Gemini 3.1 Flash Lite',
+      'Database: Cloudflare D1 (SQLite) lưu sự kiện truy cập, đơn hàng và nhật ký chat',
+    ],
+    deliverables: [
+      'Website live trên Cloudflare Pages kèm HTTPS miễn phí',
+      'Đủ bộ favicon SVG, apple-touch-icon, ảnh bìa chia sẻ og-image 1200×630',
+      'Khai báo sẵn robots.txt, sitemap.xml & dữ liệu cấu trúc JSON-LD',
+    ],
+    gallery: [
+      {
+        src: '/projects/landing-desktop.png',
+        caption: 'Ảnh chụp thực tế trang smarttoolcode.pages.dev trên máy tính (Bento Grid + Terminal chạy log).',
+      },
+      {
+        src: '/og-image.png',
+        caption: 'Ảnh bìa chia sẻ OpenGraph 1200×630 tối ưu hiển thị trên Messenger, Facebook và Zalo.',
+      },
     ],
   },
 ]
@@ -367,12 +466,43 @@ export const FAQ_ITEMS = [
     id: 'faq-support',
     question: 'Sau khi bàn giao có được bảo hành và sửa lỗi không?',
     answer:
-      'Có. Trong phạm vi tính năng đã thống nhất ban đầu, SmartTool hỗ trợ sửa lỗi miễn phí nếu phát sinh trục trặc khi sử dụng thực tế. Trường hợp bạn muốn bổ sung tính năng mới hoặc đổi cấu trúc file đầu vào, mình sẽ báo chi phí nâng cấp rất nhẹ nhàng.',
+      'Có. Trong phạm vi tính năng đã thống nhất ban đầu, SmartTool hỗ trợ sửa lỗi miễn phí 30 ngày nếu phát sinh trục trặc khi sử dụng thực tế. Trường hợp bạn muốn bổ sung tính năng mới hoặc đổi cấu trúc file đầu vào, mình sẽ báo chi phí nâng cấp rất nhẹ nhàng.',
   },
   {
     id: 'faq-timeline',
     question: 'Mất bao lâu để hoàn thành và có được xem thử trước không?',
     answer:
       'Tool Excel/Python đơn giản thường xong trong 1–2 ngày; Bot Telegram hoặc Landing Page khoảng 2–3 ngày; Web quản lý mini khoảng 4–7 ngày. Trước khi chốt bàn giao, mình luôn gửi bản chạy thử / link preview để bạn test trực tiếp trên máy và điện thoại.',
+  },
+]
+
+export const POLICIES = [
+  {
+    id: 'warranty',
+    title: 'Chính sách bảo hành & sửa lỗi',
+    items: [
+      'Hỗ trợ sửa lỗi miễn phí 30 ngày sau bàn giao đối với mọi lỗi phát sinh trong phạm vi tính năng đã chốt ban đầu.',
+      'Các yêu cầu mở rộng tính năng mới, thay đổi cấu trúc file đầu vào hoặc đổi giao diện lớn sẽ được báo chi phí bổ sung rõ ràng trước khi làm.',
+      'Thời gian phản hồi kỹ thuật trong giờ hỗ trợ (08:00 – 22:00) thông qua Zalo chính chủ 0386 331 428.',
+    ],
+  },
+  {
+    id: 'privacy',
+    title: 'Cam kết bảo mật dữ liệu',
+    items: [
+      'SmartTool không chia sẻ, mua bán hay công khai file Excel, danh sách khách hàng, số điện thoại hoặc dữ liệu nghiệp vụ bạn gửi để làm tool.',
+      'Các tool Python / Excel đóng gói .exe chạy hoàn toàn offline trên máy tính của bạn; dữ liệu không truyền qua bên thứ 3.',
+      'Với tính năng Telegram / AI / Database, các khóa bí mật (token, API key, mật khẩu Admin) được lưu trong biến môi trường mã hóa trên tài khoản Cloudflare của bạn.',
+    ],
+  },
+  {
+    id: 'payment',
+    title: 'Quy định đặt cọc & hoàn tiền',
+    items: [
+      'Dự án nhỏ dưới 700k: khách xem bản chạy thử ổn định rồi thanh toán 1 lần khi bàn giao.',
+      'Dự án từ 700k trở lên: thường chia 2 đợt minh bạch (cọc trước 30–50% để triển khai, thanh toán phần còn lại sau khi nghiệm thu).',
+      'Chỉ chuyển khoản vào duy nhất tài khoản chính chủ MB Bank · STK 79888886868686 · NGUYEN VIET HUY sau khi đã chốt báo giá qua Zalo 0386 331 428.',
+      'Nếu SmartTool không thể hoàn thành đúng phạm vi kỹ thuật đã cam kết, hai bên thống nhất hoàn trả phần tiền cọc tương ứng chưa thực hiện.',
+    ],
   },
 ]

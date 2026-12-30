@@ -4,16 +4,20 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  ExternalLink,
   FileSpreadsheet,
   MessageCircle,
+  Monitor,
   Play,
   Plus,
   Send,
   Shield,
+  Smartphone,
+  Tablet,
   X,
 } from 'lucide-react'
 
-function ModalShell({ title, subtitle, onClose, children, maxWidth = 'max-w-2xl' }) {
+function ModalShell({ title, subtitle, onClose, children, maxWidth = 'max-w-3xl' }) {
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') onClose()
@@ -28,13 +32,13 @@ function ModalShell({ title, subtitle, onClose, children, maxWidth = 'max-w-2xl'
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-xs"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`w-full ${maxWidth} max-h-[90vh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden animate-fade-slide-up`}
+        className={`w-full ${maxWidth} max-h-[92vh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden animate-fade-slide-up`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-start justify-between gap-4 shrink-0">
@@ -112,23 +116,25 @@ function WarehouseDemo() {
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-slate-200">
-        <table className="w-full text-sm text-left">
-          <thead className="bg-slate-100 text-slate-600 text-xs uppercase">
+        <table className="w-full text-xs sm:text-sm text-left">
+          <thead className="bg-slate-100 text-slate-600 text-[11px] uppercase">
             <tr>
-              <th className="px-4 py-3">Mã hàng</th>
-              <th className="px-4 py-3">Tên sản phẩm</th>
-              <th className="px-4 py-3 text-center">Tồn kho</th>
-              <th className="px-4 py-3 text-right">Thao tác</th>
+              <th className="px-3 py-2.5 whitespace-nowrap">Mã</th>
+              <th className="px-3 py-2.5">Sản phẩm</th>
+              <th className="px-3 py-2.5 text-center whitespace-nowrap">Tồn</th>
+              <th className="px-3 py-2.5 text-right whitespace-nowrap">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
             {items.map((item) => (
               <tr key={item.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3 font-mono text-xs text-slate-500">{item.id}</td>
-                <td className="px-4 py-3 font-medium text-slate-900">{item.name}</td>
-                <td className="px-4 py-3 text-center">
+                <td className="px-3 py-2.5 font-mono text-xs text-slate-500 whitespace-nowrap">
+                  {item.id}
+                </td>
+                <td className="px-3 py-2.5 font-medium text-slate-900">{item.name}</td>
+                <td className="px-3 py-2.5 text-center whitespace-nowrap">
                   <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold ${
                       item.stock <= 5
                         ? 'bg-amber-100 text-amber-800'
                         : 'bg-emerald-100 text-emerald-800'
@@ -137,22 +143,22 @@ function WarehouseDemo() {
                     {item.stock} {item.unit}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-right">
-                  <div className="inline-flex items-center gap-1.5">
+                <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
                     <button
                       type="button"
                       disabled={role !== 'admin'}
                       onClick={() => adjustStock(item.id, 5)}
-                      className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors cursor-pointer"
+                      className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-[11px] font-semibold transition-colors cursor-pointer"
                     >
-                      +5 Nhập
+                      +5
                     </button>
                     <button
                       type="button"
                       onClick={() => adjustStock(item.id, -1)}
-                      className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                      className="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-semibold transition-colors cursor-pointer"
                     >
-                      -1 Xuất
+                      -1
                     </button>
                   </div>
                 </td>
@@ -162,7 +168,7 @@ function WarehouseDemo() {
         </table>
       </div>
 
-      <div className="rounded-xl bg-slate-900 text-slate-200 px-4 py-2.5 text-xs font-mono">
+      <div className="rounded-xl bg-slate-950 text-slate-200 px-4 py-2.5 text-xs font-mono">
         <span className="text-teal-400 font-semibold">[Audit Log]</span> {lastLog}
       </div>
     </div>
@@ -170,7 +176,7 @@ function WarehouseDemo() {
 }
 
 function ExcelMergerDemo() {
-  const [status, setStatus] = useState('idle') // idle | running | done
+  const [status, setStatus] = useState('idle')
   const files = [
     { name: 'Shopee_Thang12_P1.xlsx', rows: 420 },
     { name: 'Shopee_Thang12_P2.xlsx', rows: 385 },
@@ -193,11 +199,11 @@ function ExcelMergerDemo() {
             key={file.name}
             className="flex items-center justify-between gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-sm"
           >
-            <span className="inline-flex items-center gap-2 font-mono text-xs text-slate-800">
+            <span className="inline-flex items-center gap-2 font-mono text-xs text-slate-800 truncate">
               <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
               {file.name}
             </span>
-            <span className="text-xs text-slate-500">{file.rows} dòng</span>
+            <span className="text-xs text-slate-500 shrink-0">{file.rows} dòng</span>
           </div>
         ))}
       </div>
@@ -213,27 +219,27 @@ function ExcelMergerDemo() {
       </button>
 
       {status === 'done' && (
-        <div className="rounded-xl bg-slate-900 text-slate-100 p-4 space-y-2 animate-fade-slide-up">
+        <div className="rounded-xl bg-slate-950 text-slate-100 p-4 space-y-2 animate-fade-slide-up">
           <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
             <CheckCircle2 className="w-4 h-4" />
             Hoàn tất trong 0.9 giây!
           </div>
           <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-            <div className="rounded-lg bg-slate-800 p-2.5">
+            <div className="rounded-lg bg-slate-900 p-2.5">
               <div className="text-base font-extrabold text-white">1,095</div>
               <div className="text-[11px] text-slate-400">Tổng dòng gốc</div>
             </div>
-            <div className="rounded-lg bg-slate-800 p-2.5">
+            <div className="rounded-lg bg-slate-900 p-2.5">
               <div className="text-base font-extrabold text-rose-400">18</div>
               <div className="text-[11px] text-slate-400">Đã lọc trùng</div>
             </div>
-            <div className="rounded-lg bg-slate-800 p-2.5">
+            <div className="rounded-lg bg-slate-900 p-2.5">
               <div className="text-base font-extrabold text-emerald-400">1,077</div>
-              <div className="text-[11px] text-slate-400">Dòng sạch xuất ra</div>
+              <div className="text-[11px] text-slate-400">Dòng sạch</div>
             </div>
           </div>
-          <div className="text-[11px] font-mono text-sky-300 pt-1">
-            → Output: BaoCao_TongHop_Thang12_Clean.xlsx (đã định dạng cột & công thức SUM)
+          <div className="text-[11px] font-mono text-teal-300 pt-1">
+            → Output: BaoCao_TongHop_Thang12_Clean.xlsx
           </div>
         </div>
       )}
@@ -271,8 +277,8 @@ function TelegramBotDemo() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700">
-          <Bot className="w-4 h-4 text-sky-600" />
-          Khung chat nhóm Telegram (mô phỏng)
+          <Bot className="w-4 h-4 text-teal-600" />
+          Khung chat Telegram (mô phỏng)
         </div>
         <button
           type="button"
@@ -280,18 +286,18 @@ function TelegramBotDemo() {
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl accent-gradient accent-gradient-hover text-white text-xs font-semibold transition-colors cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
-          Giả lập đơn hàng mới
+          Giả lập đơn mới
         </button>
       </div>
 
-      <div className="rounded-xl bg-slate-900 p-4 space-y-3 max-h-80 overflow-y-auto">
+      <div className="rounded-xl bg-slate-950 p-4 space-y-3 max-h-80 overflow-y-auto">
         {orders.map((order) => (
           <div
             key={order.id}
-            className="rounded-xl bg-slate-800 border border-slate-700 p-3.5 space-y-2 animate-fade-slide-up"
+            className="rounded-xl bg-slate-900 border border-slate-800 p-3.5 space-y-2 animate-fade-slide-up"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-sky-400">
+              <span className="text-xs font-bold text-teal-400">
                 <Send className="w-3 h-3 inline mr-1" />
                 ĐƠN MỚI #{order.id}
               </span>
@@ -306,28 +312,59 @@ function TelegramBotDemo() {
               </span>
             </div>
             <div className="text-xs text-slate-200 leading-relaxed">
-              Khách hàng: <strong>{order.customer}</strong>
+              Khách: <strong>{order.customer}</strong>
               <br />
-              Sản phẩm: {order.product}
+              SP: {order.product}
               <br />
               Tổng tiền: <span className="text-emerald-400 font-semibold">{order.total}</span>
             </div>
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                disabled={order.status === 'confirmed'}
-                onClick={() => updateOrderStatus(order.id, 'confirmed')}
-                className="flex-1 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:bg-emerald-700/50 disabled:text-emerald-200 text-white text-xs font-semibold transition-colors cursor-pointer"
-              >
-                {order.status === 'confirmed' ? '✓ Đã đồng bộ Sheet' : 'Xác nhận đơn'}
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={order.status === 'confirmed'}
+              onClick={() => updateOrderStatus(order.id, 'confirmed')}
+              className="w-full py-1.5 rounded-lg accent-gradient disabled:bg-emerald-700/50 disabled:bg-none disabled:text-emerald-200 text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              {order.status === 'confirmed' ? '✓ Đã đồng bộ Sheet' : 'Xác nhận đơn'}
+            </button>
           </div>
         ))}
       </div>
     </div>
   )
 }
+
+function LandingPreviewDemo({ project }) {
+  return (
+    <div className="space-y-3">
+      <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+        <img
+          src={project.image || '/projects/landing-desktop.png'}
+          alt={project.title}
+          className="w-full h-auto block"
+        />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <span>Đang chạy thực tế 0đ/tháng trên Cloudflare Pages + D1 + Gemini AI.</span>
+        {project.demoUrl && (
+          <a
+            href={project.demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline"
+          >
+            Mở tab mới <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const DEVICES = [
+  { id: 'desktop', label: 'Desktop', icon: Monitor, widthClass: 'max-w-full' },
+  { id: 'tablet', label: 'Tablet', icon: Tablet, widthClass: 'max-w-[540px]' },
+  { id: 'mobile', label: 'Mobile', icon: Smartphone, widthClass: 'max-w-[360px]' },
+]
 
 export function ProjectDetailModal({ project, onClose, onOpenDemo, onSendZalo }) {
   if (!project) return null
@@ -337,6 +374,7 @@ export function ProjectDetailModal({ project, onClose, onOpenDemo, onSendZalo })
       title={project.title}
       subtitle={`${project.category} · Chi phí tham khảo ${project.priceRange}`}
       onClose={onClose}
+      maxWidth="max-w-2xl"
     >
       <div className="space-y-5">
         {project.image && (
@@ -370,7 +408,7 @@ export function ProjectDetailModal({ project, onClose, onOpenDemo, onSendZalo })
         </div>
 
         <div>
-          <h4 className="text-sm font-bold text-slate-900 mb-2.5">Tính năng đã hoàn thiện</h4>
+          <h4 className="text-sm font-bold text-slate-900 mb-2.5">Tính năng chính</h4>
           <ul className="space-y-2">
             {project.features.map((feat) => (
               <li key={feat} className="flex items-start gap-2.5 text-sm text-slate-700">
@@ -383,46 +421,18 @@ export function ProjectDetailModal({ project, onClose, onOpenDemo, onSendZalo })
           </ul>
         </div>
 
-        <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-            Công nghệ sử dụng
-          </h4>
-          <div className="flex flex-wrap gap-1.5">
-            {project.tags.map((tag) => (
-              <span
-                key={tag}
-                className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
-
         <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row gap-3">
-          {project.demoUrl ? (
-            <a
-              href={project.demoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-semibold text-sm transition-colors"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              Mở trang Live
-            </a>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                onClose()
-                onOpenDemo(project)
-              }}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-semibold text-sm transition-colors cursor-pointer"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              Xem Demo tương tác
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              onClose()
+              onOpenDemo(project)
+            }}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-semibold text-sm transition-colors cursor-pointer"
+          >
+            <Play className="w-4 h-4 fill-current" />
+            Xem Demo đa thiết bị
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -444,22 +454,69 @@ export function ProjectDetailModal({ project, onClose, onOpenDemo, onSendZalo })
 }
 
 export function ProjectDemoModal({ project, onClose, onSendZalo }) {
+  const [device, setDevice] = useState('desktop')
+
+  useEffect(() => {
+    if (project) setDevice('desktop')
+  }, [project])
+
   if (!project) return null
+
+  const activeDevice = DEVICES.find((d) => d.id === device) || DEVICES[0]
 
   return (
     <ModalShell
       title={`Demo trực tiếp: ${project.title}`}
-      subtitle="Bản mô phỏng tính năng cốt lõi để bạn hình dung nhanh cách hệ thống vận hành."
+      subtitle="Chuyển nhanh giữa Desktop / Tablet / Mobile để xem độ gọn gàng của giao diện."
       onClose={onClose}
+      maxWidth="max-w-4xl"
     >
-      <div className="space-y-5">
-        {project.thumbnailType === 'warehouse' && <WarehouseDemo />}
-        {project.thumbnailType === 'excel' && <ExcelMergerDemo />}
-        {project.thumbnailType === 'telegram' && <TelegramBotDemo />}
+      <div className="space-y-4">
+        {/* Device Switcher Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+          <div className="inline-flex rounded-xl bg-slate-100 border border-slate-200 p-1">
+            {DEVICES.map((d) => {
+              const Icon = d.icon
+              const active = d.id === device
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setDevice(d.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    active ? 'bg-slate-950 text-teal-300 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{d.label}</span>
+                </button>
+              )
+            })}
+          </div>
+          <span className="font-mono text-[11px] text-slate-400">
+            viewport: {device === 'desktop' ? '100%' : device === 'tablet' ? '540px' : '360px'}
+          </span>
+        </div>
 
-        <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        {/* Responsive Preview Frame */}
+        <div className="rounded-2xl bg-slate-100 border border-slate-200 p-3 sm:p-5">
+          <div
+            className={`mx-auto transition-all duration-300 ${activeDevice.widthClass} ${
+              device !== 'desktop'
+                ? 'rounded-2xl bg-white border-2 border-slate-300 shadow-lg p-3 sm:p-4'
+                : ''
+            }`}
+          >
+            {project.thumbnailType === 'warehouse' && <WarehouseDemo />}
+            {project.thumbnailType === 'excel' && <ExcelMergerDemo />}
+            {project.thumbnailType === 'telegram' && <TelegramBotDemo />}
+            {project.thumbnailType === 'landing' && <LandingPreviewDemo project={project} />}
+          </div>
+        </div>
+
+        <div className="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <p className="text-xs text-slate-500">
-            * Giao diện &amp; luồng xử lý thực tế sẽ được tùy biến 100% theo file/quy trình của bạn.
+            * Giao diện &amp; luồng xử lý thực tế sẽ được tùy biến 100% theo quy trình riêng của bạn.
           </p>
           <button
             type="button"

@@ -5,68 +5,60 @@ import Services from './components/Services'
 import PriceEstimator from './components/PriceEstimator'
 import Projects from './components/Projects'
 import { ProjectDemoModal, ProjectDetailModal } from './components/ProjectModals'
+import ProjectDetailPage from './components/ProjectDetailPage'
 import DeveloperProfile from './components/DeveloperProfile'
 import ProcessSection from './components/ProcessSection'
 import ComparisonAndFaq from './components/ComparisonAndFaq'
 import ContactAndFooter from './components/ContactAndFooter'
 import ChatWidget from './components/ChatWidget'
 import PaymentModal from './components/PaymentModal'
+import PolicyModal from './components/PolicyModal'
 import AdminDashboard from './components/AdminDashboard'
 import ZaloToast from './components/ZaloToast'
-import { CONTACT_INFO, SERVICES } from './data/smarttoolData'
+import { CONTACT_INFO, PROJECTS, SERVICES } from './data/smarttoolData'
 import { trackEvent } from './utils/analytics'
 
-const isAdminRoute = () =>
-  typeof window !== 'undefined' &&
-  (window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/'))
+const parseRoute = () => {
+  if (typeof window === 'undefined') return { type: 'home' }
+  const path = window.location.pathname
+  if (path === '/admin' || path.startsWith('/admin/')) {
+    return { type: 'admin' }
+  }
+  const match = path.match(/^\/du-an\/([^/]+)\/?$/)
+  if (match) {
+    const project = PROJECTS.find((p) => p.slug === match[1])
+    if (project) return { type: 'project', project }
+  }
+  return { type: 'home' }
+}
 
 export default function App() {
-  const [routeIsAdmin, setRouteIsAdmin] = useState(isAdminRoute)
+  const [route, setRoute] = useState(parseRoute)
   const [selectedServiceId, setSelectedServiceId] = useState(SERVICES[0].id)
   const [selectedAddonIds, setSelectedAddonIds] = useState([])
   const [detailProject, setDetailProject] = useState(null)
   const [demoProject, setDemoProject] = useState(null)
   const [prefillData, setPrefillData] = useState(null)
   const [paymentOpen, setPaymentOpen] = useState(false)
+  const [policyState, setPolicyState] = useState({ open: false, id: 'warranty' })
   const [zaloToast, setZaloToast] = useState(null)
 
   useEffect(() => {
-    const onPopState = () => setRouteIsAdmin(isAdminRoute())
+    const onPopState = () => setRoute(parseRoute())
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
   useEffect(() => {
-    if (!routeIsAdmin) {
+    if (route.type !== 'admin') {
       trackEvent('page_view', window.location.pathname || '/')
     }
-  }, [routeIsAdmin])
+  }, [route.type, route.project?.id])
 
   const navigateTo = (path) => {
     window.history.pushState({}, '', path)
-    setRouteIsAdmin(path === '/admin' || path.startsWith('/admin/'))
+    setRoute(parseRoute())
     window.scrollTo({ top: 0 })
-  }
-
-  if (routeIsAdmin) {
-    return <AdminDashboard onBackHome={() => navigateTo('/')} />
-  }
-
-  const handleSelectServiceForEstimate = (serviceId) => {
-    setSelectedServiceId(serviceId)
-    const el = document.getElementById('bao-gia')
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
-  }
-
-  const handleToggleAddon = (addonId) => {
-    setSelectedAddonIds((prev) =>
-      prev.includes(addonId) ? prev.filter((id) => id !== addonId) : [...prev, addonId]
-    )
-  }
-
-  const handleResetEstimator = () => {
-    setSelectedServiceId(SERVICES[0].id)
-    setSelectedAddonIds([])
   }
 
   const handleCopyPhone = async (phone) => {
@@ -98,6 +90,65 @@ export default function App() {
     setDemoProject(project)
   }
 
+  const handleOpenPolicy = (id = 'warranty') => {
+    setPolicyState({ open: true, id })
+  }
+
+  if (route.type === 'admin') {
+    return <AdminDashboard onBackHome={() => navigateTo('/')} />
+  }
+
+  if (route.type === 'project') {
+    return (
+      <>
+        <ProjectDetailPage
+          project={route.project}
+          onBackHome={() => navigateTo('/')}
+          onOpenProject={(p) => navigateTo(`/du-an/${p.slug}`)}
+          onOpenDemo={handleOpenDemo}
+          onOpenPayment={handleOpenPayment}
+          onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
+        />
+
+        <ProjectDemoModal
+          project={demoProject}
+          onClose={() => setDemoProject(null)}
+          onSendZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
+        />
+
+        <PaymentModal
+          isOpen={paymentOpen}
+          onClose={() => setPaymentOpen(false)}
+          onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
+        />
+
+        <ChatWidget
+          onOpenPayment={handleOpenPayment}
+          onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
+        />
+
+        <ZaloToast notification={zaloToast} onClose={() => setZaloToast(null)} />
+      </>
+    )
+  }
+
+  const handleSelectServiceForEstimate = (serviceId) => {
+    setSelectedServiceId(serviceId)
+    const el = document.getElementById('bao-gia')
+    if (el) el.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const handleToggleAddon = (addonId) => {
+    setSelectedAddonIds((prev) =>
+      prev.includes(addonId) ? prev.filter((id) => id !== addonId) : [...prev, addonId]
+    )
+  }
+
+  const handleResetEstimator = () => {
+    setSelectedServiceId(SERVICES[0].id)
+    setSelectedAddonIds([])
+  }
+
   const handlePrefillContact = (data) => {
     setPrefillData({ ...data, _ts: Date.now() })
     const el = document.getElementById('lien-he')
@@ -125,7 +176,7 @@ export default function App() {
         />
 
         <Projects
-          onViewDetails={(project) => setDetailProject(project)}
+          onViewDetails={(project) => navigateTo(`/du-an/${project.slug}`)}
           onOpenDemo={handleOpenDemo}
         />
 
@@ -149,6 +200,7 @@ export default function App() {
         onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
         onCopyPhone={handleCopyPhone}
         onOpenPayment={handleOpenPayment}
+        onOpenPolicy={handleOpenPolicy}
         onOpenAdmin={() => navigateTo('/admin')}
       />
 
@@ -173,7 +225,15 @@ export default function App() {
         onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
       />
 
-      {/* Automated 24/7 CSKH Bot Chat Widget (replaces plain floating bubble cleanly) */}
+      {/* Public Policies Modal */}
+      <PolicyModal
+        isOpen={policyState.open}
+        activePolicyId={policyState.id}
+        onSelectPolicy={(id) => setPolicyState((p) => ({ ...p, id }))}
+        onClose={() => setPolicyState((p) => ({ ...p, open: false }))}
+      />
+
+      {/* Automated 24/7 CSKH Bot Chat Widget */}
       <ChatWidget
         onOpenPayment={handleOpenPayment}
         onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}

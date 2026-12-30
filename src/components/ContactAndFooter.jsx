@@ -27,6 +27,7 @@ export default function ContactAndFooter({
   onCopyAndOpenZalo,
   onCopyPhone,
   onOpenPayment,
+  onOpenPolicy,
   onOpenAdmin,
 }) {
   const [form, setForm] = useState({
@@ -487,17 +488,37 @@ export default function ContactAndFooter({
           </div>
         </div>
 
-        {/* Bottom Copyright Line */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-mono">
-          <span>
+        {/* Bottom Copyright & Policies Line */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <span className="font-mono">
             © {new Date().getFullYear()} {CONTACT_INFO.brandName} · {CONTACT_INFO.owner}
           </span>
-          <div className="flex items-center gap-3">
-            <span>Nhận làm trực tiếp · Không qua trung gian</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+            <button
+              type="button"
+              onClick={() => onOpenPolicy('warranty')}
+              className="hover:text-teal-400 transition-colors cursor-pointer"
+            >
+              Bảo hành
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenPolicy('privacy')}
+              className="hover:text-teal-400 transition-colors cursor-pointer"
+            >
+              Bảo mật
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenPolicy('payment')}
+              className="hover:text-teal-400 transition-colors cursor-pointer"
+            >
+              Cọc &amp; Hoàn tiền
+            </button>
             <button
               type="button"
               onClick={onOpenAdmin}
-              className="text-slate-600 hover:text-teal-400 transition-colors cursor-pointer"
+              className="font-mono text-slate-600 hover:text-teal-400 transition-colors cursor-pointer"
             >
               Admin
             </button>

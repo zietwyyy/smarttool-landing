@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Globe,
   MessageCircle,
+  Phone,
   QrCode,
   ShieldCheck,
   Terminal,
@@ -95,6 +96,14 @@ export default function DeveloperProfile({
                 <MessageCircle className="w-3.5 h-3.5" />
                 Nhắn Zalo trực tiếp
               </button>
+
+              <a
+                href={CONTACT_INFO.telUrl}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-100 text-xs font-semibold transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-teal-400" />
+                Gọi ngay
+              </a>
 
               <button
                 type="button"
