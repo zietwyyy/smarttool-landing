@@ -227,6 +227,36 @@ export const PROJECTS = [
       'Gói Cài hộ tận nơi (149.000đ): Cài sẵn toàn bộ & kết nối Telegram qua Zalo / Ultraview xong mới bàn giao',
       'Gói Tùy chỉnh theo shop (250k – 500k): Thêm tồn kho, hoa hồng CTV hoặc nối Google Form / Landing Page',
     ],
+    purchasePackages: [
+      {
+        id: 'sheet-79k',
+        name: 'Gói Tự dùng trọn đời',
+        price: 79_000,
+        priceLabel: '79.000đ',
+        transferNote: 'SMARTTOOL SHEET 79K',
+        badge: 'Tự cài 5–10p',
+        recommended: false,
+        perks: [
+          'Link Tạo bản sao Google Sheet (4 tab + code sẵn)',
+          'Kèm file Code.gs & hướng dẫn cài từng bước',
+          'Dùng trọn đời, 0đ phí duy trì hàng tháng',
+        ],
+      },
+      {
+        id: 'sheet-149k',
+        name: 'Gói Cài hộ tận nơi',
+        price: 149_000,
+        priceLabel: '149.000đ',
+        transferNote: 'SMARTTOOL SHEET 149K',
+        badge: 'Khuyên dùng',
+        recommended: true,
+        perks: [
+          'Toàn bộ gói Tự dùng + hỗ trợ cài qua Zalo/Ultraview',
+          'Tạo & kết nối bot Telegram xong mới bàn giao',
+          'Chỉnh sẵn tên shop & hướng dẫn dùng 1-1',
+        ],
+      },
+    ],
     gallery: [
       {
         src: '/projects/sheet-dashboard.png',

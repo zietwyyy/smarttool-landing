@@ -18,12 +18,25 @@ const QUICK_AMOUNTS = [
   { label: '1tr', value: 1_000_000 },
 ]
 
-export default function PaymentModal({ isOpen, onClose, onCopyAndOpenZalo }) {
+export default function PaymentModal({ isOpen, onClose, onCopyAndOpenZalo, initialPreset = null }) {
   const [amount, setAmount] = useState(0)
   const [customAmount, setCustomAmount] = useState('')
-  const [note, setNote] = useState('SMARTTOOL')
+  const [note, setNote] = useState(PAYMENT_INFO.defaultNote)
   const [copiedField, setCopiedField] = useState(null)
   const [qrFallback, setQrFallback] = useState(false)
+
+  useEffect(() => {
+    if (!isOpen) return
+    if (initialPreset && typeof initialPreset.amount === 'number' && initialPreset.amount > 0) {
+      setAmount(initialPreset.amount)
+      setCustomAmount(String(initialPreset.amount))
+      setNote(initialPreset.note || PAYMENT_INFO.defaultNote)
+    } else {
+      setAmount(0)
+      setCustomAmount('')
+      setNote(initialPreset?.note || PAYMENT_INFO.defaultNote)
+    }
+  }, [isOpen, initialPreset])
 
   useEffect(() => {
     if (!isOpen) return
@@ -131,14 +144,25 @@ export default function PaymentModal({ isOpen, onClose, onCopyAndOpenZalo }) {
 
         {/* Body */}
         <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
-          {/* Safety Notice */}
-          <div className="flex items-start gap-2.5 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 leading-relaxed">
-            <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <span>
-              Vui lòng <strong>chỉ chuyển khoản / đặt cọc sau khi đã thống nhất báo giá</strong>{' '}
-              trực tiếp qua Zalo <strong className="font-mono">{CONTACT_INFO.zaloPhone}</strong>.
-            </span>
-          </div>
+          {/* Safety Notice / Preset Banner */}
+          {initialPreset?.label ? (
+            <div className="flex items-start gap-2.5 rounded-xl bg-teal-50 border border-teal-200 px-3.5 py-2.5 text-xs text-teal-900 leading-relaxed">
+              <QrCode className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+              <span>
+                Đang tạo sẵn mã QR cho <strong>{initialPreset.label}</strong> (
+                <strong className="font-mono">{formatVNDFull(initialPreset.amount)}</strong>). Chuyển
+                xong bấm nút <strong>Xác nhận qua Zalo</strong> để nhận link file ngay!
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-start gap-2.5 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 leading-relaxed">
+              <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                Vui lòng <strong>chỉ chuyển khoản / đặt cọc sau khi đã thống nhất báo giá</strong>{' '}
+                trực tiếp qua Zalo <strong className="font-mono">{CONTACT_INFO.zaloPhone}</strong>.
+              </span>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
             {/* Left: QR Image */}

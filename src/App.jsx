@@ -47,6 +47,7 @@ export default function App() {
   const [demoProject, setDemoProject] = useState(null)
   const [prefillData, setPrefillData] = useState(null)
   const [paymentOpen, setPaymentOpen] = useState(false)
+  const [paymentPreset, setPaymentPreset] = useState(null)
   const [policyState, setPolicyState] = useState({ open: false, id: 'warranty' })
   const [zaloToast, setZaloToast] = useState(null)
 
@@ -87,8 +88,10 @@ export default function App() {
     window.open(CONTACT_INFO.zaloUrl, '_blank', 'noopener,noreferrer')
   }
 
-  const handleOpenPayment = () => {
-    trackEvent('open_qr', 'mb_bank')
+  const handleOpenPayment = (preset = null) => {
+    const safePreset = preset && typeof preset.amount === 'number' ? preset : null
+    trackEvent('open_qr', safePreset?.trackLabel || 'mb_bank')
+    setPaymentPreset(safePreset)
     setPaymentOpen(true)
   }
 
@@ -119,6 +122,7 @@ export default function App() {
 
         <PaymentModal
           isOpen={paymentOpen}
+          initialPreset={paymentPreset}
           onClose={() => setPaymentOpen(false)}
           onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
         />
@@ -153,6 +157,7 @@ export default function App() {
 
         <PaymentModal
           isOpen={paymentOpen}
+          initialPreset={paymentPreset}
           onClose={() => setPaymentOpen(false)}
           onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
         />
@@ -259,6 +264,7 @@ export default function App() {
       {/* Payment QR Modal (MB Bank VietQR) */}
       <PaymentModal
         isOpen={paymentOpen}
+        initialPreset={paymentPreset}
         onClose={() => setPaymentOpen(false)}
         onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
       />
