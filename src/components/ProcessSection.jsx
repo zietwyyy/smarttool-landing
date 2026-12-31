@@ -30,7 +30,7 @@ export default function ProcessSection() {
             </h2>
           </div>
           <p className="text-sm text-slate-600 max-w-sm">
-            Làm việc trực tiếp cùng Nguyễn Huy — kiểm tra bản chạy thử trước khi bàn giao chính
+            Làm việc trực tiếp cùng Nguyễn Việt Huy — kiểm tra bản chạy thử trước khi bàn giao chính
             thức.
           </p>
         </div>

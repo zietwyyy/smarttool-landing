@@ -75,7 +75,7 @@ export default function Navbar({ onZaloClick }) {
               e.preventDefault()
               onZaloClick(
                 `Xin chào ${CONTACT_INFO.owner} (SmartTool)! Mình muốn trao đổi nhu cầu làm tool / bot / web quản lý.`,
-                'Đang mở Zalo Nguyễn Huy'
+                'Đang mở Zalo Nguyễn Việt Huy'
               )
             }}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg accent-gradient accent-gradient-hover text-white text-sm font-semibold transition-all duration-200 cursor-pointer"
@@ -117,7 +117,7 @@ export default function Navbar({ onZaloClick }) {
                 setMobileOpen(false)
                 onZaloClick(
                   `Xin chào ${CONTACT_INFO.owner} (SmartTool)! Mình muốn trao đổi nhu cầu làm tool / bot / web quản lý.`,
-                  'Đang mở Zalo Nguyễn Huy'
+                  'Đang mở Zalo Nguyễn Việt Huy'
                 )
               }}
               className="mt-2 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg accent-gradient text-white text-sm font-semibold cursor-pointer"

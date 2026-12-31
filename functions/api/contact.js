@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: POST /api/contact
-// Tự động đẩy yêu cầu từ form website về Telegram của Nguyễn Huy (SmartTool)
+// Tự động đẩy yêu cầu từ form website về Telegram của Nguyễn Việt Huy (SmartTool)
 // Cấu hình biến môi trường trong Cloudflare Pages -> Settings -> Environment variables:
 //   - TELEGRAM_BOT_TOKEN
 //   - TELEGRAM_CHAT_ID
@@ -149,7 +149,7 @@ export async function onRequestPost(context) {
         ok: true,
         savedToDb,
         sentToTelegram: true,
-        message: 'Đã gửi yêu cầu tới Telegram của Nguyễn Huy.',
+        message: 'Đã gửi yêu cầu tới Telegram của Nguyễn Việt Huy.',
       },
       200
     )

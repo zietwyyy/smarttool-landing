@@ -83,7 +83,7 @@ function buildRuleReply(rawText, fallbackTurn = 0) {
   if (/^(ok|oki|okay|cảm ơn|cam on|thank|thanks|được rồi|tốt|tuyệt|rõ rồi|hiểu rồi)\b/.test(text) && text.length <= 32) {
     return {
       text: `Cảm ơn bạn đã ghé SmartTool! Khi nào cần bắt đầu làm hoặc gửi file mẫu xem trước, cứ nhắn Zalo ${CONTACT_INFO.zaloPhone} (${CONTACT_INFO.owner}) bất cứ lúc nào nhé 🙌`,
-      actions: [{ type: 'zalo', label: 'Mở Zalo Nguyễn Huy' }],
+      actions: [{ type: 'zalo', label: 'Mở Zalo Nguyễn Việt Huy' }],
     }
   }
 
@@ -129,7 +129,7 @@ function buildRuleReply(rawText, fallbackTurn = 0) {
     }
   }
 
-  if (/(liên hệ|zalo|sđt|số điện thoại|facebook|fanpage|người làm|nguyễn huy)/.test(text)) {
+  if (/(liên hệ|zalo|sđt|số điện thoại|facebook|fanpage|người làm|nguyễn việt huy|nguyễn huy)/.test(text)) {
     return {
       text: `Bạn trao đổi trực tiếp 1-1 với ${CONTACT_INFO.owner} (không qua trung gian):\n• Zalo / SĐT: ${CONTACT_INFO.zaloPhone}\n• Fanpage: ${CONTACT_INFO.facebookLabel}\n• Giờ hỗ trợ: ${CONTACT_INFO.workingHours}`,
       actions: [
@@ -154,7 +154,7 @@ function buildRuleReply(rawText, fallbackTurn = 0) {
       text: 'Bot Telegram thông báo đơn hàng, đồng bộ Google Sheet / Website / Webhook thường có giá từ 500k (2–3 ngày). Có sẵn nút bấm xác nhận đơn ngay trong khung chat Telegram!',
       actions: [
         { type: 'lead', label: 'Để lại SĐT / Mô tả' },
-        { type: 'zalo', label: 'Nhắn Zalo Nguyễn Huy' },
+        { type: 'zalo', label: 'Nhắn Zalo Nguyễn Việt Huy' },
       ],
     }
   }
@@ -228,7 +228,7 @@ export default function ChatWidget({ onOpenPayment, onCopyAndOpenZalo }) {
     } else if (type === 'zalo') {
       onCopyAndOpenZalo(
         `Xin chào ${CONTACT_INFO.owner} (SmartTool)! Mình vừa trao đổi với bot trên web và muốn tư vấn thêm.`,
-        'Đang mở Zalo Nguyễn Huy!'
+        'Đang mở Zalo Nguyễn Việt Huy!'
       )
     } else if (type === 'lead') {
       setShowLeadForm(true)
@@ -481,7 +481,7 @@ export default function ChatWidget({ onOpenPayment, onCopyAndOpenZalo }) {
                   <form onSubmit={submitLead} className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-900">
-                        Để lại SĐT để Nguyễn Huy gọi / nhắn Zalo
+                        Để lại SĐT để Nguyễn Việt Huy gọi / nhắn Zalo
                       </span>
                       <button
                         type="button"
@@ -519,7 +519,7 @@ export default function ChatWidget({ onOpenPayment, onCopyAndOpenZalo }) {
                       disabled={leadStatus === 'sending'}
                       className="w-full py-2 rounded-lg accent-gradient text-white text-xs font-semibold cursor-pointer disabled:opacity-70"
                     >
-                      {leadStatus === 'sending' ? 'Đang gửi...' : 'Gửi ngay cho Nguyễn Huy'}
+                      {leadStatus === 'sending' ? 'Đang gửi...' : 'Gửi ngay cho Nguyễn Việt Huy'}
                     </button>
                   </form>
                 )}

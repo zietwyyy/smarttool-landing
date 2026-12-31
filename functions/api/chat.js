@@ -1,8 +1,8 @@
 // Cloudflare Pages Function: POST /api/chat
-// Bot CSKH tự động cho SmartTool (Nguyễn Huy)
+// Bot CSKH tự động cho SmartTool (Nguyễn Việt Huy)
 // - Nếu có biến môi trường GEMINI_API_KEY trên Cloudflare: trả lời bằng AI tự nhiên
 // - Nếu API tạm lỗi/quá tải: trả mode "rule_fallback" ngay để client dùng kịch bản CSKH 0đ
-// - Nếu có binding D1 (env.DB): tự lưu log câu hỏi để Nguyễn Huy xem trong /admin
+// - Nếu có binding D1 (env.DB): tự lưu log câu hỏi để Nguyễn Việt Huy xem trong /admin
 
 import { json } from './_lib/auth.js'
 
@@ -14,7 +14,7 @@ const GEMINI_MODELS = [
   'gemini-2.5-flash',
 ]
 
-const SYSTEM_PROMPT = `Bạn là trợ lý CSKH tự động của SmartTool — dịch vụ nhận code tool, bot và web quản lý trực tiếp bởi Nguyễn Huy (không qua trung gian).
+const SYSTEM_PROMPT = `Bạn là trợ lý CSKH tự động của SmartTool — dịch vụ nhận code tool, bot và web quản lý trực tiếp bởi Nguyễn Việt Huy (không qua trung gian).
 Phong cách trả lời: thân thiện, ngắn gọn (2-5 dòng), tiếng Việt tự nhiên, thực tế, không hứa hẹn quá đà, không dùng markdown dấu ** đậm.
 Thông tin chính thức (CHỈ dùng đúng thông tin này):
 - Tool Python / Excel: từ 300k (1–2 ngày), đóng gói .exe chạy offline bảo mật.

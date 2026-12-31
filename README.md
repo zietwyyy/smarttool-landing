@@ -1,6 +1,6 @@
-# SmartToolCode — SmartTool (Nguyễn Huy)
+# SmartToolCode — SmartTool (Nguyễn Việt Huy)
 
-Website chính thức giới thiệu dịch vụ **Nhận Code Tool Tự Động, Bot Telegram & Web Quản Lý Theo Yêu Cầu** trực tiếp từ **Nguyễn Huy** (không qua trung gian).
+Website chính thức giới thiệu dịch vụ **Nhận Code Tool Tự Động, Bot Telegram & Web Quản Lý Theo Yêu Cầu** trực tiếp từ **Nguyễn Việt Huy** (không qua trung gian).
 
 - **Website:** https://smarttoolcode.pages.dev
 - **Zalo / SĐT:** [0386 331 428](https://zalo.me/0386331428)

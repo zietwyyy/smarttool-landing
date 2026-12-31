@@ -33,7 +33,7 @@ export default function ServiceDetailPage({
     if (metaDesc) metaDesc.setAttribute('content', servicePage.seoDescription)
     window.scrollTo({ top: 0 })
     return () => {
-      document.title = 'SmartToolCode — Nguyễn Huy · Code Tool Tự Động, Bot & Web Quản Lý'
+      document.title = 'SmartToolCode — Nguyễn Việt Huy · Code Tool Tự Động, Bot & Web Quản Lý'
       if (metaDesc && prevDesc) metaDesc.setAttribute('content', prevDesc)
     }
   }, [servicePage])

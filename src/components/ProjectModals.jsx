@@ -438,7 +438,7 @@ export function ProjectDetailModal({ project, onClose, onOpenDemo, onSendZalo })
             onClick={() => {
               onClose()
               onSendZalo(
-                `Xin chào Nguyễn Huy (SmartTool)! Mình quan tâm dự án mẫu "${project.title}" (khoảng giá ${project.priceRange}). Nhờ tư vấn giúp mình nhé!`,
+                `Xin chào Nguyễn Việt Huy (SmartTool)! Mình quan tâm dự án mẫu "${project.title}" (khoảng giá ${project.priceRange}). Nhờ tư vấn giúp mình nhé!`,
                 'Đã copy yêu cầu & đang mở Zalo!'
               )
             }}
@@ -523,7 +523,7 @@ export function ProjectDemoModal({ project, onClose, onSendZalo }) {
             onClick={() => {
               onClose()
               onSendZalo(
-                `Xin chào Nguyễn Huy (SmartTool)! Mình vừa thử Demo "${project.title}" và muốn đặt làm theo quy trình riêng.`,
+                `Xin chào Nguyễn Việt Huy (SmartTool)! Mình vừa thử Demo "${project.title}" và muốn đặt làm theo quy trình riêng.`,
                 'Đã copy yêu cầu & đang mở Zalo!'
               )
             }}

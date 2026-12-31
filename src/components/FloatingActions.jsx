@@ -30,7 +30,7 @@ export default function FloatingActions({ onCopyAndOpenZalo }) {
         onClick={() =>
           onCopyAndOpenZalo(
             `Xin chào ${CONTACT_INFO.owner} (SmartTool)! Mình muốn tư vấn nhanh về nhu cầu code tool / bot / web.`,
-            'Đang mở Zalo Nguyễn Huy!'
+            'Đang mở Zalo Nguyễn Việt Huy!'
           )
         }
         className="inline-flex items-center gap-2 pl-3.5 pr-4 py-2.5 rounded-full accent-gradient accent-gradient-hover text-white text-xs sm:text-sm font-semibold shadow-lg shadow-teal-900/20 hover:shadow-xl transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"

@@ -79,7 +79,7 @@ export default function ContactAndFooter({
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!form.fullName.trim() || !form.phone.trim()) {
-      setError('Vui lòng nhập Họ tên và SĐT / Zalo để Nguyễn Huy liên hệ lại.')
+      setError('Vui lòng nhập Họ tên và SĐT / Zalo để Nguyễn Việt Huy liên hệ lại.')
       return
     }
     const cleanPhone = form.phone.replace(/\s+/g, '')
@@ -157,7 +157,7 @@ export default function ContactAndFooter({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
         {/* 2-Column Compact Footer Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-slate-800/90 items-start">
-          {/* Column 1: Contact Info — Nguyễn Huy / SmartTool */}
+          {/* Column 1: Contact Info — Nguyễn Việt Huy / SmartTool */}
           <div className="lg:col-span-5 space-y-5">
             <div>
               <a href="#" className="inline-flex items-center gap-2.5 mb-3">

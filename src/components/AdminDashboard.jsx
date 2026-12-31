@@ -253,7 +253,7 @@ export default function AdminDashboard({ onBackHome }) {
     document.title = 'Admin — SmartTool'
     checkSession()
     return () => {
-      document.title = 'SmartTool — Nguyễn Huy · Code Tool Tự Động, Bot & Web Quản Lý'
+      document.title = 'SmartTool — Nguyễn Việt Huy · Code Tool Tự Động, Bot & Web Quản Lý'
     }
   }, [])
 

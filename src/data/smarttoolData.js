@@ -1,7 +1,7 @@
 export const CONTACT_INFO = {
   brand: 'SMARTTOOL',
   brandName: 'SmartTool',
-  owner: 'Nguyễn Huy',
+  owner: 'Nguyễn Việt Huy',
   role: 'Founder SmartTool · Tool, Bot & Web Developer',
   tagline: 'Code Tool Tự Động, Bot & Web Quản Lý Theo Đúng Nhu Cầu',
   // Đặt file ảnh chân dung tại public/avatar.jpg rồi đổi thành '/avatar.jpg' để hiển thị ngay
@@ -392,7 +392,7 @@ export const PROCESS_STEPS = [
     step: '01',
     code: 'STEP_01',
     title: 'Gửi mô tả & xem demo',
-    desc: 'Bạn gửi ngắn gọn bài toán, file Excel mẫu hoặc luồng công việc hiện tại qua Zalo. Nguyễn Huy trao đổi trực tiếp, không qua trung gian và gửi ý tưởng / bản demo mẫu tương ứng.',
+    desc: 'Bạn gửi ngắn gọn bài toán, file Excel mẫu hoặc luồng công việc hiện tại qua Zalo. Nguyễn Việt Huy trao đổi trực tiếp, không qua trung gian và gửi ý tưởng / bản demo mẫu tương ứng.',
     tag: 'Phản hồi trong 30 phút',
     icon: 'MessageSquareText',
   },
@@ -433,7 +433,7 @@ export const COMPARISON_ROWS = [
   {
     aspect: 'Hỗ trợ khi gặp vướng mắc',
     saas: 'Qua tổng đài / ticket chờ phản hồi',
-    smarttool: 'Nhắn Zalo trực tiếp Nguyễn Huy — không qua trung gian, xử lý gọn',
+    smarttool: 'Nhắn Zalo trực tiếp Nguyễn Việt Huy — không qua trung gian, xử lý gọn',
   },
 ]
 

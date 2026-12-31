@@ -39,7 +39,7 @@ export default function ProjectDetailPage({
     document.title = `${project.title} — SmartTool`
     window.scrollTo({ top: 0 })
     return () => {
-      document.title = 'SmartTool — Nguyễn Huy · Code Tool Tự Động, Bot & Web Quản Lý'
+      document.title = 'SmartTool — Nguyễn Việt Huy · Code Tool Tự Động, Bot & Web Quản Lý'
     }
   }, [project])
 

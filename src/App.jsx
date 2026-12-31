@@ -218,7 +218,7 @@ export default function App() {
           onOpenDemo={handleOpenDemo}
         />
 
-        {/* Dấu ấn cá nhân: Người làm trực tiếp Nguyễn Huy */}
+        {/* Dấu ấn cá nhân: Người làm trực tiếp Nguyễn Việt Huy */}
         <DeveloperProfile
           onCopyPhone={handleCopyPhone}
           onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
@@ -232,7 +232,7 @@ export default function App() {
         <ComparisonAndFaq />
       </main>
 
-      {/* Compact Footer slate-950 (2 columns: Thông tin Nguyễn Huy/SmartTool + Form gửi yêu cầu về Telegram) */}
+      {/* Compact Footer slate-950 (2 columns: Thông tin Nguyễn Việt Huy/SmartTool + Form gửi yêu cầu về Telegram) */}
       <ContactAndFooter
         prefillData={prefillData}
         onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
