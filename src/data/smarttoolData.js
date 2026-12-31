@@ -273,6 +273,93 @@ export const PROJECTS = [
     ],
   },
   {
+    id: 'excel-merger-exe',
+    slug: 'tool-gop-va-loc-trung-excel-offline-exe',
+    code: 'PRJ-06',
+    isSample: false,
+    badgeText: 'Sản phẩm có sẵn · File .EXE',
+    featured: true,
+    filterKey: 'excel',
+    title: 'Tool Gộp & Lọc Trùng Nhiều File Excel / CSV (.exe)',
+    category: 'Tool Windows Offline',
+    thumbnailType: 'excel',
+    image: '/projects/excel-merger-report.png',
+    demoUrl: null,
+    priceRange: '99k – 199k',
+    duration: 'Bàn giao ngay (file .exe)',
+    clientType: 'Shop Shopee·TikTok / Kế toán / Văn phòng',
+    shortDesc:
+      'Phần mềm Windows chạy 100% offline (không cần cài Python): bấm 1 nút gộp hàng chục file .xlsx/.xlsm/.csv khác thứ tự cột, lọc trùng theo Mã đơn hoặc SĐT, giữ nguyên số 0 đầu SĐT và xuất báo cáo tổng hợp đẹp.',
+    tags: ['Windows .EXE', 'Python', 'OpenPyXL', '100% Offline'],
+    metrics: 'Gộp 50 file trong < 1 giây · 0đ/tháng',
+    challenge:
+      'Chủ shop Shopee / TikTok / Facebook và nhân viên kế toán mỗi tuần phải mở hàng chục file Excel rời rạc (tên/thứ tự cột lộn xộn, nhiều dòng trống, trùng mã đơn hoặc SĐT), copy-paste thủ công mất 1–2 tiếng và rất dễ tính sai hoặc mất số 0 đầu số điện thoại.',
+    solution:
+      'Đóng gói sẵn 1 file chạy Windows SmartTool-Excel-Merger.exe duy nhất (23.5 MB, không cần cài Python hay gửi dữ liệu lên mạng). Tự căn chỉnh cột theo tên tiêu đề, chuẩn hóa khoảng trắng, lọc trùng thông minh và tách riêng dòng trùng sang sheet Dong_Trung để đối soát.',
+    features: [
+      'Gộp cùng lúc nhiều file .xlsx, .xlsm, .csv (hoặc quét nguyên 1 thư mục) kể cả khi thứ tự cột khác nhau',
+      'Lọc trùng theo cột tùy chọn (Mã đơn, SĐT...) hoặc theo toàn bộ dòng; tách dòng trùng sang sheet riêng Dong_Trung',
+      'Giữ nguyên số 0 đầu số điện thoại & tự chuyển chuỗi số CSV thành số thật để Excel tự tính SUM',
+      'Tạo sẵn sheet Tong_Hop (4 KPI dòng gốc / sạch / trùng / trống, thống kê từng file nguồn & tự cộng tổng cột số)',
+      'Chạy 100% offline trên Windows — bảo mật tuyệt đối file doanh thu, bảng lương và danh sách khách hàng',
+    ],
+    targetAudience: [
+      'Chủ shop Shopee / TikTok Shop / Lazada cần gộp & đối soát đơn hàng từ nhiều nguồn',
+      'Nhân viên kế toán, hành chính, sales cần gộp file danh sách khách hàng / lead Google Maps và lọc trùng SĐT',
+      'Người không rành code muốn bấm 1 nút ra file Excel sạch đẹp, không phụ thuộc mạng hay phí tháng',
+    ],
+    architecture: [
+      'Giao diện desktop: Python Tkinter thiết kế tiếng Việt rõ ràng, dễ dùng cho người không chuyên IT',
+      'Lõi xử lý bảng tính: OpenPyXL + bộ đọc CSV đa bảng mã (UTF-8 BOM / CP1258) bảo toàn tiếng Việt & SĐT',
+      'Đóng gói phát hành: PyInstaller xuất 1 file .exe duy nhất chạy offline trên Windows 10/11',
+    ],
+    deliverables: [
+      'Gói Tự dùng (99.000đ): File chạy SmartTool-Excel-Merger.exe + bộ 3 file mẫu test + hướng dẫn chi tiết',
+      'Gói Cài & chỉnh mẫu (199.000đ): Test trực tiếp trên bộ file thực tế của shop/công ty qua Zalo / Ultraview',
+      'Gói Tùy chỉnh sâu (350k – 650k): Map tên cột khác nhau, đối chiếu tiền COD lệch, xuất mẫu kế toán riêng',
+    ],
+    purchasePackages: [
+      {
+        id: 'excel-99k',
+        name: 'Gói Tự dùng trọn đời (.exe)',
+        price: 99_000,
+        priceLabel: '99.000đ',
+        transferNote: 'SMARTTOOL EXCEL 99K',
+        badge: 'Dùng offline',
+        recommended: false,
+        perks: [
+          'File SmartTool-Excel-Merger.exe (chạy ngay, khỏi cài Python)',
+          'Kèm bộ file mẫu test & hướng dẫn sử dụng chi tiết',
+          'Dùng trọn đời trên máy Windows, 0đ phí tháng',
+        ],
+      },
+      {
+        id: 'excel-199k',
+        name: 'Gói Test & chỉnh mẫu thực tế',
+        price: 199_000,
+        priceLabel: '199.000đ',
+        transferNote: 'SMARTTOOL EXCEL 199K',
+        badge: 'Khuyên dùng',
+        recommended: true,
+        perks: [
+          'Toàn bộ gói Tự dùng + hỗ trợ qua Zalo / Ultraview',
+          'Chạy thử & kiểm tra khớp trên file thật của shop/công ty',
+          'Tinh chỉnh nhẹ cột lọc trùng / cột cộng tổng theo nhu cầu',
+        ],
+      },
+    ],
+    gallery: [
+      {
+        src: '/projects/excel-merger-report.png',
+        caption: 'Kết quả thật xuất từ tool trên bộ 3 file mẫu (Shopee + TikTok + CSV): 14 dòng gốc → 9 sạch · 3 trùng tách riêng · 2 trống bỏ, tự cộng SL = 15 & Thành tiền = 3,690,000.',
+      },
+      {
+        src: '/projects/excel-merger-ui.png',
+        caption: 'Ảnh chụp thật giao diện Windows SmartTool-Excel-Merger.exe (tiếng Việt, chạy 100% offline).',
+      },
+    ],
+  },
+  {
     id: 'warehouse-rbac',
     slug: 'he-thong-quan-ly-nhap-xuat-va-phan-quyen',
     code: 'PRJ-01',

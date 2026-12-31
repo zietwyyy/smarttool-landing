@@ -361,10 +361,10 @@ export default function Projects({ onViewDetails, onOpenDemo }) {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => (isFeaturedRow ? onViewDetails(project) : onOpenDemo(project))}
+                        onClick={() => (project.featured ? onViewDetails(project) : onOpenDemo(project))}
                         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl accent-gradient accent-gradient-hover text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer"
                       >
-                        {isFeaturedRow ? (
+                        {project.featured ? (
                           'Xem ảnh thật & Giá'
                         ) : (
                           <>
