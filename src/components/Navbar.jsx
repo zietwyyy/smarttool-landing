@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Menu, MessageCircle, Terminal, X } from 'lucide-react'
 import { CONTACT_INFO } from '../data/smarttoolData'
+import ThemeToggle from './ThemeToggle'
 
 const NAV_LINKS = [
   { label: 'Dịch vụ', href: '#dich-vu' },
@@ -66,7 +67,8 @@ export default function Navbar({ onZaloClick }) {
         </nav>
 
         {/* Desktop CTA */}
-        <div className="hidden md:flex items-center gap-2.5">
+        <div className="hidden md:flex items-center gap-2">
+          <ThemeToggle />
           <a
             href={CONTACT_INFO.zaloUrl}
             target="_blank"
@@ -86,15 +88,18 @@ export default function Navbar({ onZaloClick }) {
         </div>
 
         {/* Mobile Toggle */}
-        <button
-          type="button"
-          aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-        >
-          {mobileOpen ? <X className="w-4.5 h-4.5" /> : <Menu className="w-4.5 h-4.5" />}
-        </button>
+        <div className="md:hidden flex items-center gap-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+          >
+            {mobileOpen ? <X className="w-4.5 h-4.5" /> : <Menu className="w-4.5 h-4.5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Dropdown */}

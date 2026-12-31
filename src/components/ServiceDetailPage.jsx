@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { CONTACT_INFO, PROJECTS } from '../data/smarttoolData'
 import { SERVICE_PAGES } from '../data/servicePages'
+import ThemeToggle from './ThemeToggle'
 
 export default function ServiceDetailPage({
   servicePage,
@@ -66,20 +67,23 @@ export default function ServiceDetailPage({
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={() =>
-              onCopyAndOpenZalo(
-                `Xin chào ${CONTACT_INFO.owner} (SmartToolCode)! Mình cần tư vấn dịch vụ "${servicePage.h1}" (${pageUrl}).`,
-                'Đã copy yêu cầu & đang mở Zalo!'
-              )
-            }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg accent-gradient accent-gradient-hover text-white text-xs sm:text-sm font-semibold cursor-pointer"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span className="hidden sm:inline">Nhắn Zalo</span>
-            <span className="sm:hidden">Zalo</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() =>
+                onCopyAndOpenZalo(
+                  `Xin chào ${CONTACT_INFO.owner} (SmartToolCode)! Mình cần tư vấn dịch vụ "${servicePage.h1}" (${pageUrl}).`,
+                  'Đã copy yêu cầu & đang mở Zalo!'
+                )
+              }
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg accent-gradient accent-gradient-hover text-white text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span className="hidden sm:inline">Nhắn Zalo</span>
+              <span className="sm:hidden">Zalo</span>
+            </button>
+          </div>
         </div>
       </header>
 

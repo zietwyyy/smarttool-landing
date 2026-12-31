@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react'
 import { CONTACT_INFO, PROJECTS } from '../data/smarttoolData'
+import ThemeToggle from './ThemeToggle'
 
 export default function ProjectDetailPage({
   project,
@@ -81,23 +82,26 @@ export default function ProjectDetailPage({
             </span>
           </button>
 
-          <a
-            href={CONTACT_INFO.zaloUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => {
-              e.preventDefault()
-              onCopyAndOpenZalo(
-                `Xin chào ${CONTACT_INFO.owner} (SmartTool)! Mình đang xem dự án "${project.title}" (${shareUrl}) và muốn tư vấn làm bản tương tự.`,
-                'Đã copy link dự án & đang mở Zalo!'
-              )
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg accent-gradient accent-gradient-hover text-white text-xs sm:text-sm font-semibold cursor-pointer"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span className="hidden sm:inline">Nhắn Zalo</span>
-            <span className="sm:hidden">Zalo</span>
-          </a>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <a
+              href={CONTACT_INFO.zaloUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                e.preventDefault()
+                onCopyAndOpenZalo(
+                  `Xin chào ${CONTACT_INFO.owner} (SmartTool)! Mình đang xem dự án "${project.title}" (${shareUrl}) và muốn tư vấn làm bản tương tự.`,
+                  'Đã copy link dự án & đang mở Zalo!'
+                )
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg accent-gradient accent-gradient-hover text-white text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span className="hidden sm:inline">Nhắn Zalo</span>
+              <span className="sm:hidden">Zalo</span>
+            </a>
+          </div>
         </div>
       </header>
 

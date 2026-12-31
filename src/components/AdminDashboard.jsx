@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { CONTACT_INFO, SERVICES, formatVNDFull } from '../data/smarttoolData'
 import { getLocalEvents, isOwnerIgnored, setOwnerIgnored } from '../utils/analytics'
+import ThemeToggle from './ThemeToggle'
 
 const LOCAL_ORDERS_KEY = 'smarttool_admin_orders_local_v1'
 
@@ -670,6 +671,7 @@ export default function AdminDashboard({ onBackHome }) {
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle darkHeader />
             <button
               type="button"
               onClick={toggleIgnoreSelf}

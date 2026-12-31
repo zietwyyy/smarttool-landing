@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -17,6 +18,7 @@
     overflow-x: hidden;
     background-color: #f8fafc;
     color: #0f172a;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 }
 
@@ -40,6 +42,200 @@
   color: transparent;
 }
 
+/* ============================================================
+   SMARTTOOL DARK MODE — Crisp Slate-950 / Slate-900 / Teal Theme
+   ============================================================ */
+html.dark,
+html.dark body {
+  background-color: #020617 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark .bg-bento-dots {
+  background-image: radial-gradient(rgb(51 65 85 / 0.65) 1px, transparent 1px);
+}
+
+html.dark .accent-text-gradient {
+  background-image: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%);
+}
+
+/* Light surfaces -> dark slate surfaces */
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/60 {
+  background-color: #020617 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95 {
+  background-color: #0f172a !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/75,
+html.dark .bg-slate-100\/80,
+html.dark .bg-slate-200\/80 {
+  background-color: #1e293b !important;
+}
+
+/* Borders */
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-300,
+html.dark .border-slate-100 {
+  border-color: #1e293b !important;
+}
+
+html.dark .divide-slate-200 > :not(:first-child),
+html.dark .divide-slate-100 > :not(:first-child) {
+  border-color: #1e293b !important;
+}
+
+/* Text colors (high contrast on slate-900/950) */
+html.dark .text-\[\#0F172A\],
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+/* Hover states on light controls */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/70:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: #1e293b !important;
+}
+
+html.dark .hover\:text-slate-900:hover,
+html.dark .hover\:text-slate-950:hover {
+  color: #f8fafc !important;
+}
+
+/* Teal / Sky / Cyan / Amber / Emerald soft badges in dark mode */
+html.dark .bg-teal-50,
+html.dark .bg-teal-50\/70,
+html.dark .bg-teal-50\/40 {
+  background-color: rgb(13 148 136 / 0.16) !important;
+}
+
+html.dark .border-teal-200,
+html.dark .border-teal-200\/80,
+html.dark .border-teal-200\/70,
+html.dark .border-teal-300 {
+  border-color: rgb(45 212 191 / 0.35) !important;
+}
+
+html.dark .text-teal-800,
+html.dark .text-teal-700 {
+  color: #5eead4 !important;
+}
+
+html.dark .bg-teal-100 {
+  background-color: rgb(13 148 136 / 0.28) !important;
+}
+
+html.dark .bg-sky-50 {
+  background-color: rgb(2 132 199 / 0.16) !important;
+}
+
+html.dark .border-sky-200 {
+  border-color: rgb(56 189 248 / 0.35) !important;
+}
+
+html.dark .text-sky-800,
+html.dark .text-sky-700 {
+  color: #7dd3fc !important;
+}
+
+html.dark .bg-cyan-50 {
+  background-color: rgb(6 182 212 / 0.16) !important;
+}
+
+html.dark .border-cyan-200 {
+  border-color: rgb(34 211 238 / 0.35) !important;
+}
+
+html.dark .text-cyan-800 {
+  color: #67e8f9 !important;
+}
+
+html.dark .bg-emerald-50 {
+  background-color: rgb(16 185 129 / 0.16) !important;
+}
+
+html.dark .border-emerald-200 {
+  border-color: rgb(52 211 153 / 0.35) !important;
+}
+
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .bg-amber-50 {
+  background-color: rgb(245 158 11 / 0.14) !important;
+}
+
+html.dark .border-amber-200 {
+  border-color: rgb(251 191 36 / 0.35) !important;
+}
+
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+  color: #fcd34d !important;
+}
+
+html.dark .bg-rose-50 {
+  background-color: rgb(244 63 94 / 0.16) !important;
+}
+
+html.dark .border-rose-200 {
+  border-color: rgb(251 113 133 / 0.35) !important;
+}
+
+html.dark .text-rose-700,
+html.dark .text-rose-600 {
+  color: #fda4af !important;
+}
+
+/* Keep form inputs & selects crisp in dark mode */
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #020617 !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Always keep VietQR image container pure white so bank apps scan reliably */
+html.dark img[alt*="VietQR"] {
+  background-color: #ffffff !important;
+}
+
+/* Preserve dark cards with subtle visible border in dark mode */
+html.dark .bg-slate-950 {
+  background-color: #090e1a !important;
+}
+
+/* Animations */
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
@@ -97,4 +293,14 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
