@@ -493,6 +493,7 @@ export const POLICIES = [
       'SmartTool không chia sẻ, mua bán hay công khai file Excel, danh sách khách hàng, số điện thoại hoặc dữ liệu nghiệp vụ bạn gửi để làm tool.',
       'Các tool Python / Excel đóng gói .exe chạy hoàn toàn offline trên máy tính của bạn; dữ liệu không truyền qua bên thứ 3.',
       'Với tính năng Telegram / AI / Database, các khóa bí mật (token, API key, mật khẩu Admin) được lưu trong biến môi trường mã hóa trên tài khoản Cloudflare của bạn.',
+      'Website ghi nhận thống kê truy cập ẩn danh cơ bản (khu vực, trình duyệt, nguồn giới thiệu, IP đã che 1 phần dạng 14.161.xxx.xxx) chỉ để cải thiện dịch vụ — không thu thập tên/SĐT khi bạn chưa tự điền form.',
     ],
   },
   {

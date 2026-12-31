@@ -6,20 +6,25 @@ import {
   Database,
   Download,
   Eye,
+  EyeOff,
+  Globe,
   Lock,
   LogOut,
+  MapPin,
   MessageCircle,
+  Monitor,
   Pencil,
   Plus,
   RefreshCw,
   ShieldCheck,
   Terminal,
   Trash2,
+  Users,
   Wallet,
   X,
 } from 'lucide-react'
 import { CONTACT_INFO, SERVICES, formatVNDFull } from '../data/smarttoolData'
-import { getLocalEvents } from '../utils/analytics'
+import { getLocalEvents, isOwnerIgnored, setOwnerIgnored } from '../utils/analytics'
 
 const LOCAL_ORDERS_KEY = 'smarttool_admin_orders_local_v1'
 
@@ -82,11 +87,56 @@ function saveLocalOrders(orders) {
   }
 }
 
+const EVENT_LABELS = {
+  page_view: 'Xem trang',
+  click_zalo: 'Bấm Zalo',
+  open_qr: 'Mở QR MB',
+  estimate_copy: 'Copy báo giá',
+  open_demo: 'Xem Demo',
+  open_chat: 'Mở Bot CSKH',
+  chat_message: 'Nhắn Bot',
+  form_submit: 'Gửi Form/SĐT',
+}
+
+function BreakdownCard({ title, icon: Icon, rows, emptyText }) {
+  const maxVal = Math.max(1, ...rows.map((r) => Number(r.total) || 0))
+  return (
+    <div className="rounded-2xl bg-white border border-slate-200 p-5">
+      <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-4">
+        <Icon className="w-4 h-4 text-teal-600" />
+        {title}
+      </h3>
+      {rows.length === 0 ? (
+        <p className="text-xs text-slate-400 py-4 text-center">{emptyText}</p>
+      ) : (
+        <div className="space-y-2.5 text-xs">
+          {rows.map((row) => {
+            const pct = Math.max(5, Math.round(((Number(row.total) || 0) / maxVal) * 100))
+            return (
+              <div key={row.name} className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-700 font-medium truncate">{row.name}</span>
+                  <span className="font-mono font-bold text-slate-900 shrink-0">{row.total}</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div style={{ width: `${pct}%` }} className="h-full accent-gradient rounded-full" />
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function buildLocalStats() {
   const events = getLocalEvents()
   const eventCounts = {}
   const devices = { desktop: 0, mobile: 0 }
   const dayMap = {}
+  const pageMap = {}
+  const srcMap = {}
 
   for (const ev of events) {
     eventCounts[ev.event_type] = (eventCounts[ev.event_type] || 0) + 1
@@ -94,6 +144,10 @@ function buildLocalStats() {
       devices[ev.device === 'mobile' ? 'mobile' : 'desktop'] += 1
       const day = String(ev.created_at || '').slice(0, 10)
       if (day) dayMap[day] = (dayMap[day] || 0) + 1
+      const p = ev.path || '/'
+      pageMap[p] = (pageMap[p] || 0) + 1
+      const s = ev.utm_source || (ev.referrer ? ev.referrer : 'Trực tiếp / Local')
+      srcMap[s] = (srcMap[s] || 0) + 1
     }
   }
 
@@ -102,7 +156,29 @@ function buildLocalStats() {
     .slice(-14)
     .map(([day, views]) => ({ day, views }))
 
-  return { eventCounts, devices, dailyViews }
+  const toRows = (map) =>
+    Object.entries(map)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([name, total]) => ({ name, total }))
+
+  return {
+    eventCounts,
+    uniqueVisitors: eventCounts.page_view ? 1 : 0,
+    devices,
+    dailyViews,
+    topSources: toRows(srcMap),
+    topCities: [],
+    topBrowsers: [],
+    topPages: toRows(pageMap),
+    recentEvents: events.slice(0, 20).map((e, i) => ({
+      ...e,
+      id: i,
+      visitor_id: 'LOCAL',
+      ip_masked: 'local',
+      created_vn: String(e.created_at || '').replace('T', ' ').slice(0, 19),
+    })),
+  }
 }
 
 function exportOrdersCsv(orders) {
@@ -160,6 +236,7 @@ export default function AdminDashboard({ onBackHome }) {
   const [tab, setTab] = useState('overview') // overview | orders | chats
   const [loading, setLoading] = useState(false)
   const [statusFilter, setStatusFilter] = useState('all')
+  const [ignoreSelf, setIgnoreSelf] = useState(isOwnerIgnored)
   const [showOrderModal, setShowOrderModal] = useState(false)
   const [editingOrderId, setEditingOrderId] = useState(null)
   const [orderForm, setOrderForm] = useState({
@@ -175,8 +252,14 @@ export default function AdminDashboard({ onBackHome }) {
 
   const [dashboard, setDashboard] = useState({
     eventCounts: {},
+    uniqueVisitors: 0,
     devices: { desktop: 0, mobile: 0 },
     dailyViews: [],
+    topSources: [],
+    topCities: [],
+    topBrowsers: [],
+    topPages: [],
+    recentEvents: [],
     orders: [],
     chatLogs: [],
   })
@@ -232,8 +315,14 @@ export default function AdminDashboard({ onBackHome }) {
         const data = await res.json()
         setDashboard({
           eventCounts: data.eventCounts || {},
+          uniqueVisitors: Number(data.uniqueVisitors) || 0,
           devices: data.devices || { desktop: 0, mobile: 0 },
           dailyViews: data.dailyViews || [],
+          topSources: data.topSources || [],
+          topCities: data.topCities || [],
+          topBrowsers: data.topBrowsers || [],
+          topPages: data.topPages || [],
+          recentEvents: data.recentEvents || [],
           orders: data.orders || [],
           chatLogs: data.chatLogs || [],
         })
@@ -430,6 +519,12 @@ export default function AdminDashboard({ onBackHome }) {
     return dashboard.orders.filter((o) => o.status === statusFilter)
   }, [dashboard.orders, statusFilter])
 
+  const toggleIgnoreSelf = () => {
+    const next = !ignoreSelf
+    setOwnerIgnored(next)
+    setIgnoreSelf(next)
+  }
+
   const dailySeries = useMemo(() => {
     const map = new Map()
     for (const row of dashboard.dailyViews || []) {
@@ -577,6 +672,21 @@ export default function AdminDashboard({ onBackHome }) {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={toggleIgnoreSelf}
+              title="Khi bật, lượt F5/xem web trên chính trình duyệt này sẽ không bị tính vào thống kê khách"
+              className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                ignoreSelf
+                  ? 'bg-teal-500/20 border-teal-400/50 text-teal-200'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500'
+              }`}
+            >
+              {ignoreSelf ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              <span className="hidden md:inline">
+                {ignoreSelf ? 'Đang bỏ qua máy này' : 'Bỏ qua máy này'}
+              </span>
+            </button>
+            <button
+              type="button"
               onClick={() => (mode === 'remote' ? loadRemoteDashboard() : loadLocalMode())}
               className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-teal-400 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
             >
@@ -647,6 +757,7 @@ export default function AdminDashboard({ onBackHome }) {
               {ec.page_view || 0}
             </div>
             <div className="text-[11px] font-mono text-slate-500 mt-1">
+              {dashboard.uniqueVisitors > 0 ? `${dashboard.uniqueVisitors} khách khác nhau · ` : ''}
               PC: {dashboard.devices.desktop} · Mobile: {dashboard.devices.mobile}
             </div>
           </div>
@@ -696,6 +807,7 @@ export default function AdminDashboard({ onBackHome }) {
           <div className="flex flex-wrap gap-2">
             {[
               { id: 'overview', label: 'Tổng quan & Biểu đồ' },
+              { id: 'audience', label: `Tệp khách hàng (${dashboard.uniqueVisitors || 0})` },
               { id: 'orders', label: `Đơn hàng & Doanh thu (${dashboard.orders.length})` },
               { id: 'chats', label: `Nhật ký Bot CSKH (${dashboard.chatLogs.length})` },
             ].map((t) => (
@@ -748,7 +860,7 @@ export default function AdminDashboard({ onBackHome }) {
                     Lượt truy cập 14 ngày gần nhất
                   </h2>
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    Cập nhật theo ngày (UTC) từ Cloudflare D1
+                    Cập nhật theo giờ Việt Nam (UTC+7) từ Cloudflare D1
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
@@ -861,6 +973,111 @@ export default function AdminDashboard({ onBackHome }) {
                     </div>
                   )
                 })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab: Audience & Visitors */}
+        {tab === 'audience' && (
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <BreakdownCard
+                title="Nguồn khách tới"
+                icon={Globe}
+                rows={dashboard.topSources}
+                emptyText="Chưa có dữ liệu nguồn khách."
+              />
+              <BreakdownCard
+                title="Khu vực (theo IP)"
+                icon={MapPin}
+                rows={dashboard.topCities}
+                emptyText="Sẽ tự cập nhật khi có lượt truy cập mới sau nâng cấp."
+              />
+              <BreakdownCard
+                title="Trình duyệt & Thiết bị"
+                icon={Monitor}
+                rows={dashboard.topBrowsers}
+                emptyText="Sẽ tự cập nhật khi có lượt truy cập mới sau nâng cấp."
+              />
+              <BreakdownCard
+                title="Trang xem nhiều nhất"
+                icon={Users}
+                rows={dashboard.topPages}
+                emptyText="Chưa có dữ liệu trang xem."
+              />
+            </div>
+
+            <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
+              <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-bold text-slate-900">
+                  40 lượt tương tác &amp; truy cập gần nhất (giờ VN)
+                </h2>
+                <span className="font-mono text-[11px] text-slate-500">
+                  Gợi ý UTM: <code className="text-teal-700">?utm_source=nhom_excel</code>
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs min-w-[780px]">
+                  <thead className="bg-slate-50/70 border-b border-slate-200 text-[10.5px] font-mono uppercase text-slate-500">
+                    <tr>
+                      <th className="px-4 py-2.5 whitespace-nowrap">Thời gian (VN)</th>
+                      <th className="px-4 py-2.5 whitespace-nowrap">Mã KH / IP</th>
+                      <th className="px-4 py-2.5 whitespace-nowrap">Khu vực</th>
+                      <th className="px-4 py-2.5 whitespace-nowrap">Nguồn</th>
+                      <th className="px-4 py-2.5 whitespace-nowrap">Thiết bị</th>
+                      <th className="px-4 py-2.5">Trang / Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {dashboard.recentEvents.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                          Chưa có dữ liệu chi tiết.
+                        </td>
+                      </tr>
+                    ) : (
+                      dashboard.recentEvents.map((ev) => (
+                        <tr key={ev.id} className="hover:bg-slate-50/70">
+                          <td className="px-4 py-2.5 font-mono text-slate-500 whitespace-nowrap">
+                            {ev.created_vn || String(ev.created_at || '').slice(0, 19)}
+                          </td>
+                          <td className="px-4 py-2.5 whitespace-nowrap">
+                            <span className="font-mono font-bold text-teal-700">
+                              {ev.visitor_id || '—'}
+                            </span>
+                            {ev.ip_masked && (
+                              <span className="block font-mono text-[10.5px] text-slate-400">
+                                {ev.ip_masked}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2.5 text-slate-700 whitespace-nowrap">
+                            {ev.city || ev.country
+                              ? [ev.country, ev.city].filter(Boolean).join(' · ')
+                              : '—'}
+                          </td>
+                          <td className="px-4 py-2.5 whitespace-nowrap">
+                            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                              {ev.source || 'Trước nâng cấp'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2.5 text-slate-600 whitespace-nowrap">
+                            {ev.browser || ev.device || '—'}
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <span className="font-semibold text-slate-900">
+                              {EVENT_LABELS[ev.event_type] || ev.event_type}
+                            </span>
+                            <span className="ml-1.5 font-mono text-[10.5px] text-slate-500">
+                              {ev.path || '/'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
