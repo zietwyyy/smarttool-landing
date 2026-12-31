@@ -360,6 +360,88 @@ export const PROJECTS = [
     ],
   },
   {
+    id: 'cafe-landing-template',
+    slug: 'mau-landing-page-quan-cafe-dat-ban-menu',
+    code: 'PRJ-07',
+    isSample: false,
+    badgeText: 'Mẫu web Live · Mở xem thật',
+    featured: true,
+    filterKey: 'landing',
+    title: 'Landing Page Quán Cafe / Quán Ăn (Menu & Đặt bàn)',
+    category: 'Web / Landing Page',
+    thumbnailType: 'landing',
+    image: '/projects/cafe-template-desktop.png',
+    demoUrl: '/mau-web/quan-cafe',
+    priceRange: '700k – 1.2tr',
+    duration: '1–2 ngày bàn giao',
+    clientType: 'Quán cafe / Trà sữa / Quán ăn nhỏ',
+    shortDesc:
+      'Mẫu web bán hàng thực tế tông nâu ấm áp (có thể bấm Mở Live dùng thử ngay): menu lọc theo nhóm, giỏ chọn món, đặt bàn / đặt mang đi nhanh và bản đồ Google Maps. Triển khai Cloudflare 0đ hosting/tháng.',
+    tags: ['React', 'Cloudflare 0đ', 'Menu + Đặt bàn', 'Telegram'],
+    metrics: '0đ phí hosting · Nhân bản giao nhanh 1–2 ngày',
+    challenge:
+      'Nhiều quán cafe, trà sữa và quán ăn nhỏ chỉ có Fanpage Facebook nên khách khó xem menu đầy đủ, không chọn món đặt trước được, còn dùng app giao đồ ăn thì bị chiết khấu hoa hồng 20–30%.',
+    solution:
+      'Nhân bản nhanh từ bộ khung chuẩn SmartTool: thiết kế lại màu sắc, font chữ, menu và hình ảnh đúng phong cách từng quán, gắn nút chỉ đường Google Maps, giỏ chọn món và form đặt bàn/đặt món bắn thẳng về Telegram chủ quán.',
+    features: [
+      'Menu trực quan có nút lọc nhóm (Cà phê / Trà trái cây / Đá xay & Bánh) và thẻ combo nổi bật',
+      'Giỏ chọn món trượt ngang (slide-over) tự cộng tiền tạm tính, tăng/giảm số lượng mượt trên điện thoại',
+      'Form đặt bàn tại quán hoặc đặt mang đi nhanh 15 giây (kết nối Telegram / Google Sheet trên bản thật)',
+      'Sẵn thẻ giờ mở cửa, không gian quán, nút mở Google Maps chỉ đường & tốc độ tải siêu nhanh 0đ hosting',
+    ],
+    targetAudience: [
+      'Chủ quán cafe, trà sữa, tiệm bánh hoặc quán ăn nhỏ muốn có web menu chuyên nghiệp gửi khách',
+      'Quán muốn nhận khách đặt bàn / đặt mang đi trực tiếp không mất chiết khấu cho app trung gian',
+      'Freelancer / tiệm nhỏ cần thay đổi phong cách màu sắc, chữ và tên miền riêng nhanh gọn',
+    ],
+    architecture: [
+      'Frontend: React + Tailwind CSS responsive hoàn hảo trên điện thoại, máy tính bảng & desktop',
+      'Tách biệt giao diện thương hiệu: dễ đổi sang màu quán ăn, spa, tiệm nail, phòng gym hoặc profile cá nhân',
+      'Hosting & API: Cloudflare Pages 0đ/tháng + Pages Functions gửi thông báo đơn đặt thẳng về Telegram',
+    ],
+    deliverables: [
+      'Gói Cơ bản (700.000đ): Thay toàn bộ tên quán, logo, menu, bảng giá, địa chỉ Maps & deploy Cloudflare 0đ',
+      'Gói Full (1.200.000đ): Kèm nối đơn đặt bàn/đặt món về Telegram + Google Sheet & mã VietQR đặt cọc',
+      'Hỗ trợ chỉnh sửa ảnh/nội dung ban đầu & bảo hành kỹ thuật 30 ngày sau bàn giao',
+    ],
+    purchasePackages: [
+      {
+        id: 'cafe-700k',
+        name: 'Gói Web Menu cơ bản',
+        price: 700_000,
+        priceLabel: '700.000đ',
+        transferNote: 'SMARTTOOL WEB CAFE 700K',
+        badge: '0đ hosting',
+        recommended: false,
+        perks: [
+          'Thay 100% tên quán, menu, giá, ảnh & bản đồ Maps',
+          'Giỏ chọn món & form đặt bàn dùng mượt trên mobile',
+          'Deploy sẵn Cloudflare Pages 0đ phí duy trì/tháng',
+        ],
+      },
+      {
+        id: 'cafe-1200k',
+        name: 'Gói Full + Báo Telegram',
+        price: 1_200_000,
+        priceLabel: '1.200.000đ',
+        transferNote: 'SMARTTOOL WEB CAFE 1TR2',
+        badge: 'Khuyên dùng',
+        recommended: true,
+        perks: [
+          'Toàn bộ gói Cơ bản + nối đơn đặt về Telegram chủ quán',
+          'Tích hợp Google Sheet lưu đơn & mã QR chuyển khoản',
+          'Hỗ trợ gắn tên miền riêng & bảo hành 30 ngày',
+        ],
+      },
+    ],
+    gallery: [
+      {
+        src: '/projects/cafe-template-desktop.png',
+        caption: 'Ảnh chụp thật giao diện mẫu sống Mộc Cafe tại /mau-web/quan-cafe (tông màu nâu ấm, menu lọc nhóm & giỏ chọn món).',
+      },
+    ],
+  },
+  {
     id: 'warehouse-rbac',
     slug: 'he-thong-quan-ly-nhap-xuat-va-phan-quyen',
     code: 'PRJ-01',

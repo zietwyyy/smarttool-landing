@@ -7,6 +7,7 @@ import Projects from './components/Projects'
 import { ProjectDemoModal, ProjectDetailModal } from './components/ProjectModals'
 import ProjectDetailPage from './components/ProjectDetailPage'
 import ServiceDetailPage from './components/ServiceDetailPage'
+import CafeTemplatePage from './components/CafeTemplatePage'
 import DeveloperProfile from './components/DeveloperProfile'
 import ProcessSection from './components/ProcessSection'
 import ComparisonAndFaq from './components/ComparisonAndFaq'
@@ -25,6 +26,9 @@ const parseRoute = () => {
   const path = window.location.pathname
   if (path === '/admin' || path.startsWith('/admin/')) {
     return { type: 'admin' }
+  }
+  if (path === '/mau-web/quan-cafe' || path === '/mau-web/quan-cafe/') {
+    return { type: 'cafe-demo' }
   }
   const srvMatch = path.match(/^\/dich-vu\/([^/]+)\/?$/)
   if (srvMatch) {
@@ -106,6 +110,23 @@ export default function App() {
 
   if (route.type === 'admin') {
     return <AdminDashboard onBackHome={() => navigateTo('/')} />
+  }
+
+  if (route.type === 'cafe-demo') {
+    return (
+      <>
+        <CafeTemplatePage
+          onBackHome={() => navigateTo('/')}
+          onOrderTemplate={() => {
+            const target = PROJECTS.find((p) => p.id === 'cafe-landing-template')
+            if (target) navigateTo(`/du-an/${target.slug}`)
+            else navigateTo('/')
+          }}
+          onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
+        />
+        <ZaloToast notification={zaloToast} onClose={() => setZaloToast(null)} />
+      </>
+    )
   }
 
   if (route.type === 'service') {

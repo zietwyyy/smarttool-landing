@@ -246,7 +246,7 @@ export default function Projects({ onViewDetails, onOpenDemo }) {
             const isFeaturedRow =
               activeFilter === 'all' &&
               filteredProjects.length % 2 === 1 &&
-              idx === 0 &&
+              idx === 2 &&
               project.featured
 
             return (
