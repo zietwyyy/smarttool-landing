@@ -240,95 +240,145 @@ export default function Projects({ onViewDetails, onOpenDemo }) {
           </div>
         </div>
 
-        {/* Balanced 2-Column Bento Grid */}
+        {/* Balanced Bento Grid: Featured live product spans full row when unfiltered & odd count */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {filteredProjects.map((project) => (
-            <article
-              key={project.id}
-              className="group flex flex-col h-full rounded-2xl bg-white border border-slate-200 overflow-hidden hover:border-teal-400 transition-all duration-200"
-            >
-              {/* Thumbnail */}
-              <div className="overflow-hidden border-b border-slate-200">
-                <div className="transition-transform duration-300 group-hover:scale-[1.02]">
-                  <ProjectThumbnail project={project} />
-                </div>
-              </div>
+          {filteredProjects.map((project, idx) => {
+            const isFeaturedRow =
+              activeFilter === 'all' &&
+              filteredProjects.length % 2 === 1 &&
+              idx === 0 &&
+              project.featured
 
-              {/* Body */}
-              <div className="flex flex-col flex-1 p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-2 text-[11px] mb-2 font-mono">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-800 font-semibold">
-                      {project.code}
-                    </span>
-                    <span className="text-slate-500 font-sans font-medium">
-                      {project.category}
-                    </span>
-                  </div>
-                  <span className="font-semibold text-slate-600 shrink-0">{project.priceRange}</span>
-                </div>
-
-                <h3 className="text-lg font-bold text-[#0F172A] leading-snug mb-2">
-                  {project.title}
-                </h3>
-
-                <p className="text-sm text-slate-600 leading-relaxed mb-4">
-                  {project.shortDesc}
-                </p>
-
-                {/* Outcome Badge */}
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg mb-3.5 self-start">
-                  <TrendingUp className="w-3.5 h-3.5 shrink-0 text-teal-600" />
-                  {project.metrics}
-                </div>
-
-                {/* Tags */}
-                <div className="flex flex-wrap gap-1.5 mb-5">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10.5px] font-medium"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Buttons */}
-                <div className="mt-auto flex items-center gap-2 pt-4 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={() => onViewDetails(project)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 hover:border-slate-900 text-[#0F172A] text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer"
-                  >
-                    <Eye className="w-4 h-4 shrink-0" />
-                    Xem chi tiết
-                  </button>
-
-                  {project.demoUrl ? (
-                    <a
-                      href={project.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl accent-gradient accent-gradient-hover text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                      Mở Live
-                    </a>
+            return (
+              <article
+                key={project.id}
+                className={`group rounded-2xl bg-white border border-slate-200 overflow-hidden hover:border-teal-400 transition-all duration-200 ${
+                  isFeaturedRow
+                    ? 'md:col-span-2 grid grid-cols-1 md:grid-cols-12'
+                    : 'flex flex-col h-full'
+                }`}
+              >
+                {/* Thumbnail */}
+                <div
+                  className={`overflow-hidden ${
+                    isFeaturedRow
+                      ? 'md:col-span-7 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50 flex items-center'
+                      : 'border-b border-slate-200'
+                  }`}
+                >
+                  {isFeaturedRow && project.image ? (
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="w-full h-full object-cover object-left-top transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => onOpenDemo(project)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl accent-gradient accent-gradient-hover text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer"
-                    >
-                      <Play className="w-3.5 h-3.5 fill-current shrink-0" />
-                      Demo
-                    </button>
+                    <div className="transition-transform duration-300 group-hover:scale-[1.02]">
+                      <ProjectThumbnail project={project} />
+                    </div>
                   )}
                 </div>
-              </div>
-            </article>
-          ))}
+
+                {/* Body */}
+                <div
+                  className={`flex flex-col p-5 sm:p-6 ${
+                    isFeaturedRow ? 'md:col-span-5 justify-between' : 'flex-1'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] mb-2 font-mono">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded bg-teal-50 border border-teal-200 text-teal-800 font-semibold">
+                          {project.code}
+                        </span>
+                        {project.badgeText ? (
+                          <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-sans font-semibold">
+                            {project.badgeText}
+                          </span>
+                        ) : (
+                          <span className="text-slate-500 font-sans font-medium">
+                            {project.category}
+                          </span>
+                        )}
+                      </div>
+                      <span className="font-semibold text-teal-700 shrink-0">
+                        {project.priceRange}
+                      </span>
+                    </div>
+
+                    <h3
+                      className={`font-bold text-[#0F172A] leading-snug mb-2 ${
+                        isFeaturedRow ? 'text-xl sm:text-2xl' : 'text-lg'
+                      }`}
+                    >
+                      {project.title}
+                    </h3>
+
+                    <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                      {project.shortDesc}
+                    </p>
+
+                    {/* Outcome Badge */}
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg mb-3.5 self-start">
+                      <TrendingUp className="w-3.5 h-3.5 shrink-0 text-teal-600" />
+                      {project.metrics}
+                    </div>
+
+                    {/* Tags */}
+                    <div className="flex flex-wrap gap-1.5 mb-5">
+                      {project.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10.5px] font-medium"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Buttons */}
+                  <div className="mt-auto flex items-center gap-2 pt-4 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => onViewDetails(project)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 hover:border-slate-900 text-[#0F172A] text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer"
+                    >
+                      <Eye className="w-4 h-4 shrink-0" />
+                      Xem chi tiết
+                    </button>
+
+                    {project.demoUrl ? (
+                      <a
+                        href={project.demoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl accent-gradient accent-gradient-hover text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                        Mở Live
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => (isFeaturedRow ? onViewDetails(project) : onOpenDemo(project))}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl accent-gradient accent-gradient-hover text-white text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer"
+                      >
+                        {isFeaturedRow ? (
+                          'Xem ảnh thật & Giá'
+                        ) : (
+                          <>
+                            <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+                            Demo
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </div>
     </section>

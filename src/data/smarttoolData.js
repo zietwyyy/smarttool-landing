@@ -182,6 +182,67 @@ export const PROJECT_FILTERS = [
 
 export const PROJECTS = [
   {
+    id: 'sheet-telegram-shop',
+    slug: 'google-sheet-quan-ly-don-hang-bao-telegram',
+    code: 'PRJ-05',
+    isSample: false,
+    badgeText: 'Sản phẩm có sẵn · Chạy thật',
+    featured: true,
+    filterKey: 'telegram',
+    title: 'Google Sheet Quản lý đơn hàng & Tự báo Telegram',
+    category: 'Google Sheet + Apps Script',
+    thumbnailType: 'telegram',
+    image: '/projects/sheet-dashboard.png',
+    demoUrl: null,
+    priceRange: '79k – 149k',
+    duration: 'Bàn giao ngay (5–10p cài)',
+    clientType: 'Shop online / Quán nhỏ / Bán hàng FB·Zalo·TikTok',
+    shortDesc:
+      'Giải pháp thay thế phần mềm tính phí tháng: nhập đơn trên Google Sheet tự sinh mã, tự tính Thành tiền & Còn nợ, tự bắn tin báo đơn mới + trạng thái + báo cáo doanh thu 21h mỗi ngày về Telegram.',
+    tags: ['Google Sheet', 'Apps Script', 'Telegram Bot', '0đ/tháng'],
+    metrics: 'Dùng trọn đời · 0đ phí hàng tháng',
+    challenge:
+      'Nhiều chủ shop nhỏ bán trên Facebook, Zalo, TikTok ghi đơn bằng sổ tay hoặc file Excel thường nên dễ quên ai đã cọc/còn nợ, không biết lời hay lỗ theo từng kênh bán, và ngại chi 200k–500k/tháng cho phần mềm quản lý.',
+    solution:
+      'Đóng gói trọn bộ Google Sheet 4 tab (Tổng quan, Đơn hàng, Thu chi, Cài đặt) gắn mã Apps Script chạy miễn phí trên tài khoản Google của chính shop. Chỉ cần 1 click khởi tạo tự động là dùng được ngay trên máy tính & điện thoại.',
+    features: [
+      'Tab Tổng quan tự cập nhật 4 KPI (Doanh thu hôm nay, tháng này, Đã thu, Lợi nhuận ước tính) + thống kê theo trạng thái & kênh bán',
+      'Tự sinh mã đơn DH-0001, tự điền ngày, tự tính Thành tiền & Còn nợ/COD (đơn Hủy tự loại khỏi doanh thu)',
+      'Bắn tin Telegram tức thì khi nhập đủ đơn mới và khi đổi trạng thái đơn (nhắc nhẹ nếu Hoàn thành mà vẫn còn nợ)',
+      'Đúng 21h mỗi tối tự gửi Báo cáo cuối ngày: số đơn, doanh thu, đã thu, còn nợ, chi phí, lợi nhuận & doanh thu từng kênh',
+      'Có nút Lưu Token/Chat ID ẩn (Script Properties) để chia sẻ bảng cho nhân viên nhập đơn an toàn',
+    ],
+    targetAudience: [
+      'Shop quần áo, mỹ phẩm, đồ ăn vặt, phụ kiện bán qua Facebook / Zalo / TikTok / Shopee',
+      'Quán cafe, tiệm dịch vụ nhỏ muốn theo dõi đơn hàng & thu chi mà không tốn phí phần mềm',
+      'Người cần tùy biến thêm quản lý tồn kho, phòng trọ, học viên, lịch hẹn spa (nhận chỉnh từ 250k)',
+    ],
+    architecture: [
+      'Giao diện & lưu trữ: Google Sheets 4 tab (dùng mượt trên cả điện thoại lẫn máy tính)',
+      'Tự động hóa: Google Apps Script cài installable trigger báo đơn tức thì & trigger hẹn giờ 21h (Asia/Ho_Chi_Minh)',
+      'Thông báo: Telegram Bot API riêng của từng shop, có khóa chống gửi trùng & ẩn token an toàn',
+    ],
+    deliverables: [
+      'Gói Tự dùng (79.000đ): Trọn bộ mã nguồn Code.gs + hướng dẫn cài chi tiết từng bước (5–10 phút)',
+      'Gói Cài hộ tận nơi (149.000đ): Cài sẵn toàn bộ & kết nối Telegram qua Zalo / Ultraview xong mới bàn giao',
+      'Gói Tùy chỉnh theo shop (250k – 500k): Thêm tồn kho, hoa hồng CTV hoặc nối Google Form / Landing Page',
+    ],
+    gallery: [
+      {
+        src: '/projects/sheet-dashboard.png',
+        caption: 'Ảnh chụp thật tab Tổng quan: 4 thẻ KPI, trạng thái đơn và doanh thu theo kênh bán (Facebook / Zalo / TikTok / Shopee).',
+      },
+      {
+        src: '/projects/sheet-telegram-order.jpg',
+        caption: 'Ảnh chụp thật Telegram: kết nối thành công và nổ tin Đơn hàng mới #DH-0009 tự tính Thành tiền & Còn nợ.',
+      },
+      {
+        src: '/projects/sheet-telegram-summary.jpg',
+        caption: 'Ảnh chụp thật Telegram: cập nhật trạng thái (nhắc nợ tự động) và Báo cáo cuối ngày đầy đủ lời/lỗ theo kênh.',
+      },
+    ],
+  },
+  {
     id: 'warehouse-rbac',
     slug: 'he-thong-quan-ly-nhap-xuat-va-phan-quyen',
     code: 'PRJ-01',

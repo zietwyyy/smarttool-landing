@@ -136,7 +136,7 @@ export default function ProjectDetailPage({
                       : 'bg-emerald-50 border-emerald-200 text-emerald-800'
                   }`}
                 >
-                  {project.isSample ? 'Bản mẫu tham khảo' : 'Dự án thực tế Live'}
+                  {project.badgeText || (project.isSample ? 'Bản mẫu tham khảo' : 'Dự án thực tế Live')}
                 </span>
               </div>
 
@@ -179,27 +179,54 @@ export default function ProjectDetailPage({
             {/* Gallery Screenshots */}
             {project.gallery && project.gallery.length > 0 && (
               <div className="space-y-4">
-                {project.gallery.map((shot) => (
-                  <figure
-                    key={shot.src}
-                    className="rounded-2xl bg-white border border-slate-200 overflow-hidden"
+                <figure className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setLightboxSrc(project.gallery[0])}
+                    className="block w-full text-left cursor-zoom-in group"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setLightboxSrc(shot)}
-                      className="block w-full text-left cursor-zoom-in group"
-                    >
-                      <img
-                        src={shot.src}
-                        alt={shot.caption}
-                        className="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.01]"
-                      />
-                    </button>
-                    <figcaption className="px-4 py-3 text-xs text-slate-600 bg-slate-50 border-t border-slate-200">
-                      {shot.caption} <span className="text-slate-400">(Bấm ảnh để phóng to)</span>
-                    </figcaption>
-                  </figure>
-                ))}
+                    <img
+                      src={project.gallery[0].src}
+                      alt={project.gallery[0].caption}
+                      className="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.01]"
+                    />
+                  </button>
+                  <figcaption className="px-4 py-3 text-xs text-slate-600 bg-slate-50 border-t border-slate-200">
+                    {project.gallery[0].caption}{' '}
+                    <span className="text-slate-400">(Bấm ảnh để phóng to)</span>
+                  </figcaption>
+                </figure>
+
+                {project.gallery.length > 1 && (
+                  <div
+                    className={`grid gap-4 ${
+                      project.gallery.length === 3 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+                    }`}
+                  >
+                    {project.gallery.slice(1).map((shot) => (
+                      <figure
+                        key={shot.src}
+                        className="rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setLightboxSrc(shot)}
+                          className="block w-full text-left cursor-zoom-in group bg-slate-950"
+                        >
+                          <img
+                            src={shot.src}
+                            alt={shot.caption}
+                            className="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.01]"
+                          />
+                        </button>
+                        <figcaption className="px-4 py-3 text-xs text-slate-600 bg-slate-50 border-t border-slate-200 mt-auto">
+                          {shot.caption}{' '}
+                          <span className="text-slate-400">(Bấm ảnh để phóng to)</span>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
