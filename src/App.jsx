@@ -6,6 +6,7 @@ import PriceEstimator from './components/PriceEstimator'
 import Projects from './components/Projects'
 import { ProjectDemoModal, ProjectDetailModal } from './components/ProjectModals'
 import ProjectDetailPage from './components/ProjectDetailPage'
+import ServiceDetailPage from './components/ServiceDetailPage'
 import DeveloperProfile from './components/DeveloperProfile'
 import ProcessSection from './components/ProcessSection'
 import ComparisonAndFaq from './components/ComparisonAndFaq'
@@ -16,6 +17,7 @@ import PolicyModal from './components/PolicyModal'
 import AdminDashboard from './components/AdminDashboard'
 import ZaloToast from './components/ZaloToast'
 import { CONTACT_INFO, PROJECTS, SERVICES } from './data/smarttoolData'
+import { SERVICE_PAGES } from './data/servicePages'
 import { trackEvent } from './utils/analytics'
 
 const parseRoute = () => {
@@ -23,6 +25,11 @@ const parseRoute = () => {
   const path = window.location.pathname
   if (path === '/admin' || path.startsWith('/admin/')) {
     return { type: 'admin' }
+  }
+  const srvMatch = path.match(/^\/dich-vu\/([^/]+)\/?$/)
+  if (srvMatch) {
+    const servicePage = SERVICE_PAGES.find((s) => s.slug === srvMatch[1])
+    if (servicePage) return { type: 'service', servicePage }
   }
   const match = path.match(/^\/du-an\/([^/]+)\/?$/)
   if (match) {
@@ -53,7 +60,7 @@ export default function App() {
     if (route.type !== 'admin') {
       trackEvent('page_view', window.location.pathname || '/')
     }
-  }, [route.type, route.project?.id])
+  }, [route.type, route.project?.id, route.servicePage?.id])
 
   const navigateTo = (path) => {
     window.history.pushState({}, '', path)
@@ -96,6 +103,34 @@ export default function App() {
 
   if (route.type === 'admin') {
     return <AdminDashboard onBackHome={() => navigateTo('/')} />
+  }
+
+  if (route.type === 'service') {
+    return (
+      <>
+        <ServiceDetailPage
+          servicePage={route.servicePage}
+          onBackHome={() => navigateTo('/')}
+          onOpenService={(s) => navigateTo(`/dich-vu/${s.slug}`)}
+          onOpenProject={(p) => navigateTo(`/du-an/${p.slug}`)}
+          onOpenPayment={handleOpenPayment}
+          onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
+        />
+
+        <PaymentModal
+          isOpen={paymentOpen}
+          onClose={() => setPaymentOpen(false)}
+          onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
+        />
+
+        <ChatWidget
+          onOpenPayment={handleOpenPayment}
+          onCopyAndOpenZalo={(msg, title) => handleCopyAndOpenZalo(msg, title, 'click_zalo')}
+        />
+
+        <ZaloToast notification={zaloToast} onClose={() => setZaloToast(null)} />
+      </>
+    )
   }
 
   if (route.type === 'project') {
@@ -162,7 +197,10 @@ export default function App() {
       <main className="flex-1">
         <Hero />
 
-        <Services onSelectServiceForEstimate={handleSelectServiceForEstimate} />
+        <Services
+          onSelectServiceForEstimate={handleSelectServiceForEstimate}
+          onOpenServicePage={(s) => navigateTo(`/dich-vu/${s.slug}`)}
+        />
 
         <PriceEstimator
           selectedServiceId={selectedServiceId}

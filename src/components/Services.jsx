@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
 } from 'lucide-react'
 import { SERVICES } from '../data/smarttoolData'
+import { SERVICE_PAGES } from '../data/servicePages'
 
 const ICON_MAP = {
   FileSpreadsheet,
@@ -16,7 +17,7 @@ const ICON_MAP = {
   Bot,
 }
 
-export default function Services({ onSelectServiceForEstimate }) {
+export default function Services({ onSelectServiceForEstimate, onOpenServicePage }) {
   return (
     <section id="dich-vu" className="scroll-mt-24 py-14 sm:py-18 lg:py-20 bg-[#F8FAFC]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -92,14 +93,33 @@ export default function Services({ onSelectServiceForEstimate }) {
                   ))}
                 </ul>
 
-                <button
-                  type="button"
-                  onClick={() => onSelectServiceForEstimate(service.id)}
-                  className="mt-auto self-start inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 hover:text-teal-700 group/btn cursor-pointer"
-                >
-                  Đưa vào bộ ước tính chi phí
-                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-                </button>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => onSelectServiceForEstimate(service.id)}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700 hover:text-teal-700 group/btn cursor-pointer"
+                  >
+                    Đưa vào bộ ước tính chi phí
+                    <ArrowUpRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                  </button>
+
+                  {(() => {
+                    const page = SERVICE_PAGES.find((p) => p.id === service.id)
+                    if (!page || !onOpenServicePage) return null
+                    return (
+                      <a
+                        href={`/dich-vu/${page.slug}`}
+                        onClick={(e) => {
+                          e.preventDefault()
+                          onOpenServicePage(page)
+                        }}
+                        className="text-xs font-mono font-semibold text-slate-500 hover:text-teal-700 underline underline-offset-4 cursor-pointer"
+                      >
+                        Chi tiết dịch vụ
+                      </a>
+                    )
+                  })()}
+                </div>
               </article>
             )
           })}
